@@ -3,711 +3,1174 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#4A7C7E">
+    <meta name="theme-color" content="#8E5B7D">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="حقيبة المحاضرات">
-    <title>محفظة المحاضرات الدراسية</title>
-    <!-- رابط ديناميكي لملف Manifest الخاص بتثبيت التطبيق -->
+    <meta name="apple-mobile-web-app-title" content="حقيبة رشا">
+    <title>حقيبة المحاضرات الدراسية - رشا</title>
     <link rel="manifest" id="pwa-manifest-link">
-    <!-- استدعاء خط تجوال من جوجل لجمالية الخط العربي -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <!-- مكتبة Tailwind CSS للتصميم العصري المتجاوب -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- أيقونات FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- مكتبة Confetti للاحتفال التفاعلي -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Tajawal', 'sans-serif'],
-                    },
-                    colors: {
-                        calm: {
-                            bg: '#F4F7F6',
-                            card: '#FFFFFF',
-                            primary: '#4A7C7E',     // أخضر مزرق هادئ ومريح للعين
-                            secondary: '#82A6A8',   // تدرج فاتح
-                            accent: '#D4A373',      // لمسة ذهبية دافئة
-                            text: '#2C3E50',
-                            muted: '#6C7A89',
-                            darkBg: '#12181B',
-                            darkCard: '#1C2529',
-                            darkText: '#E2E8F0'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
 
     <style>
+        /* ============================
+           1. المتغيرات والهوية اللونية
+           ============================ */
+        :root {
+            --bg: #FAF6F8;
+            --card: #FFFFFF;
+            --card-soft: #F3ECF0;
+            --primary: #8E5B7D;
+            --primary-dark: #6D425F;
+            --primary-light: #EFE6EC;
+            --accent: #D4A5A5;
+            --accent-deep: #B57A80;
+            --text: #2F242C;
+            --muted: #766672;
+            --border: rgba(142, 91, 125, 0.14);
+            --shadow: 0 8px 24px -10px rgba(92, 54, 80, 0.16);
+            --danger: #C84B59;
+            --danger-bg: #FDECEF;
+            --success: #2F856B;
+            --success-bg: #E8F5F0;
+            --warning: #B7791F;
+            --warning-bg: #FFF7EB;
+            --star: #D99B26;
+        }
+
+        html.dark {
+            --bg: #181216;
+            --card: #241B21;
+            --card-soft: #2E232A;
+            --primary: #C490B2;
+            --primary-dark: #A57093;
+            --primary-light: rgba(196, 144, 178, 0.15);
+            --accent: #E2B4B4;
+            --accent-deep: #D49A9A;
+            --text: #F4ECF1;
+            --muted: #AE9BA7;
+            --border: rgba(255, 255, 255, 0.08);
+            --shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+            --danger: #F0717E;
+            --danger-bg: rgba(240, 113, 126, 0.14);
+            --success: #5CC8A6;
+            --success-bg: rgba(92, 200, 166, 0.14);
+            --warning: #F6C36B;
+            --warning-bg: rgba(246, 195, 107, 0.12);
+            --star: #F4C150;
+        }
+
+        /* ============================
+           2. التهيئة العامة
+           ============================ */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            font-family: 'Tajawal', sans-serif;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Tajawal", "Cairo", Tahoma, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        /* شريط تمرير مخصص وأنيق */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(74, 124, 126, 0.3);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(74, 124, 126, 0.6);
+        button, input, textarea, select { font-family: inherit; }
+
+        svg.icon {
+            width: 1.2em;
+            height: 1.2em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
         }
 
-        /* تأثير نبض لطيف لبطاقة عيد الميلاد */
-        @keyframes softPulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 10px 25px -5px rgba(212, 163, 115, 0.3); }
-            50% { transform: scale(1.02); box-shadow: 0 15px 30px -5px rgba(212, 163, 115, 0.5); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(142, 91, 125, 0.3); border-radius: 99px; }
+
+        /* ============================
+           3. شاشة قفل التطبيق (PIN)
+           ============================ */
+        .lock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: linear-gradient(160deg, #4A2B41 0%, #8E5B7D 55%, #B57A80 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            user-select: none;
         }
-        .birthday-card {
-            animation: softPulse 3s infinite ease-in-out;
+        .lock-card { width: 100%; max-width: 320px; text-align: center; }
+        .lock-badge {
+            width: 64px; height: 64px; border-radius: 22px;
+            background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+            display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;
+        }
+        .lock-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
+        .lock-sub { font-size: 0.82rem; color: rgba(255,255,255,0.82); margin-bottom: 24px; }
+        .pin-dots { display: flex; justify-content: center; gap: 16px; margin-bottom: 28px; }
+        .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.75); background: transparent; transition: transform 0.15s ease, background 0.15s ease; }
+        .pin-dot.filled { background: #fff; transform: scale(1.15); border-color: #fff; }
+        @keyframes shakeX { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+        .pin-dots.shake { animation: shakeX 0.35s ease; }
+        .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; direction: ltr; }
+        .pin-key {
+            height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.12); color: #fff; font-size: 1.45rem; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+        .pin-key:active { background: rgba(255,255,255,0.3); transform: scale(0.93); }
+        .pin-key.empty, .pin-key.del-key { background: transparent; border: none; }
+        .pin-key.empty { pointer-events: none; }
+        .lock-error { min-height: 20px; font-size: 0.78rem; color: #FFE0E4; margin-top: 14px; font-weight: 700; }
+
+        /* ============================
+           4. الهيدر
+           ============================ */
+        header {
+            position: sticky; top: 0; z-index: 30;
+            background: color-mix(in srgb, var(--card) 88%, transparent);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .container { max-width: 960px; width: 100%; margin: 0 auto; padding: 0 16px; }
+        .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-logo {
+            width: 44px; height: 44px; border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-deep));
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 16px -6px rgba(142, 91, 125, 0.6);
+        }
+        .brand h1 { font-size: 1.1rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
+        .brand p { font-size: 0.72rem; color: var(--muted); }
+        .header-actions { display: flex; align-items: center; gap: 6px; }
+        .icon-btn {
+            height: 38px; min-width: 38px; padding: 0 10px; border-radius: 12px;
+            border: 1px solid var(--border); background: var(--card-soft); color: var(--text);
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; font-size: 0.78rem; font-weight: 700; transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+        }
+        .icon-btn:active { transform: scale(0.95); }
+        .icon-btn.primary-soft { background: var(--primary-light); color: var(--primary); border-color: transparent; }
+        .icon-btn.primary-soft:hover { background: var(--primary); color: #fff; }
+
+        /* ============================
+           5. المحتوى الرئيسي
+           ============================ */
+        main { flex: 1; padding: 20px 0 36px; }
+
+        .hero-card {
+            position: relative; overflow: hidden; border-radius: 26px; padding: 24px 20px;
+            text-align: center; margin-bottom: 18px;
+            background: linear-gradient(135deg, rgba(142, 91, 125, 0.14), rgba(212, 165, 165, 0.18), rgba(244, 232, 238, 0.45));
+            border: 1px solid var(--border); box-shadow: var(--shadow);
+        }
+        html.dark .hero-card {
+            background: linear-gradient(135deg, rgba(196, 144, 178, 0.16), rgba(212, 154, 154, 0.1), rgba(36, 27, 33, 0.8));
+        }
+        .hero-badge {
+            width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--primary);
+            display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(142, 91, 125, 0.18);
+        }
+        .hero-card h2 { font-size: clamp(1.1rem, 4vw, 1.48rem); font-weight: 800; color: var(--text); line-height: 1.55; }
+        .hero-card p { font-size: 0.83rem; color: var(--muted); margin-top: 6px; }
+
+        /* الإحصائيات */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px 10px; text-align: center; box-shadow: var(--shadow); }
+        .stat-value { display: block; font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+        .stat-card:nth-child(2) .stat-value { color: #B86F82; }
+        .stat-card:nth-child(3) .stat-value { color: var(--success); }
+        .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+        /* شريط نسبة الإنجاز الكلية */
+        .progress-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+            padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+        }
+        .progress-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
+        .progress-head .pct { color: var(--success); font-weight: 800; font-size: 0.9rem; }
+        .progress-track { width: 100%; height: 10px; border-radius: 99px; background: var(--card-soft); overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.35s ease; }
+        .progress-sub { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+        /* شبكة أدوات الدراسة: المؤقت + عداد الامتحانات */
+        .tools-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; }
+        @media (min-width: 680px) { .tools-grid { grid-template-columns: 1fr 1fr; } }
+
+        .tool-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+        }
+        .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .tool-title { font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; gap: 7px; color: var(--primary); }
+        .mode-pill {
+            font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+            background: var(--primary-light); color: var(--primary);
+        }
+        .mode-pill.break { background: var(--success-bg); color: var(--success); }
+
+        /* مؤقت بومودورو */
+        .pomo-display {
+            font-size: 2.3rem; font-weight: 900; text-align: center; letter-spacing: 0.04em;
+            color: var(--text); direction: ltr; padding: 6px 0;
+        }
+        .pomo-controls { display: flex; gap: 8px; }
+        .pomo-btn {
+            flex: 1; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--card-soft); color: var(--text); font-size: 0.78rem; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .pomo-btn.primary { background: var(--primary); color: #fff; border-color: transparent; }
+        .pomo-btn.primary:hover { background: var(--primary-dark); }
+
+        /* عداد الامتحانات */
+        .exam-list { display: flex; flex-direction: column; gap: 8px; max-height: 155px; overflow-y: auto; }
+        .exam-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 9px 11px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+        }
+        .exam-name { font-size: 0.82rem; font-weight: 800; color: var(--text); }
+        .exam-date { font-size: 0.7rem; color: var(--muted); }
+        .exam-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .days-badge {
+            font-size: 0.72rem; font-weight: 800; padding: 4px 9px; border-radius: 99px;
+            background: var(--primary-light); color: var(--primary); white-space: nowrap;
+        }
+        .days-badge.soon { background: var(--danger-bg); color: var(--danger); }
+        .days-badge.today { background: var(--warning-bg); color: var(--warning); }
+        .exam-del {
+            width: 26px; height: 26px; border-radius: 8px; border: none;
+            background: var(--danger-bg); color: var(--danger); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
         }
 
-        /* تأثير ظهور ناعم */
-        .fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
+        /* شريط المساحة والنسخ الاحتياطي */
+        .utility-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 10px 14px; margin-bottom: 22px; font-size: 0.78rem;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        .storage-info { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; }
+        .storage-info strong { color: var(--primary); }
+        .backup-actions { display: flex; gap: 8px; }
+        .btn-mini {
+            border: 1px solid var(--border); background: var(--card-soft); color: var(--text);
+            padding: 6px 11px; border-radius: 10px; font-size: 0.73rem; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
         }
+        .btn-mini:hover { background: var(--primary-light); color: var(--primary); }
+
+        .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .section-title { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .section-title::before { content: ""; width: 6px; height: 22px; border-radius: 99px; background: linear-gradient(180deg, var(--primary), var(--accent)); }
+        .hint-pill { font-size: 0.7rem; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px; }
+
+        .subjects-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 32px; }
+        @media (min-width: 640px) { .subjects-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+
+        .subject-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            cursor: pointer; box-shadow: var(--shadow); transition: transform 0.18s ease, border-color 0.2s ease;
+        }
+        .subject-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .subject-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+        .subject-icon { width: 52px; height: 52px; border-radius: 16px; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 14px -6px rgba(0,0,0,0.28); }
+        .subject-cat { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--primary-light); color: var(--primary); margin-bottom: 4px; }
+        .subject-name { font-size: 1rem; font-weight: 800; color: var(--text); }
+        .subject-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+        .subject-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .count-badge { width: 30px; height: 30px; border-radius: 50%; background: var(--card-soft); color: var(--primary); font-size: 0.78rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+        @keyframes softGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 12px 28px -10px rgba(142, 91, 125, 0.45); }
+            50% { transform: scale(1.015); box-shadow: 0 16px 34px -8px rgba(212, 165, 165, 0.55); }
+        }
+        .newyear-card {
+            position: relative; overflow: hidden; cursor: pointer; user-select: none;
+            border-radius: 26px; padding: 28px 20px; text-align: center; color: #fff;
+            background: linear-gradient(135deg, #4A2B41, #8E5B7D, #B57A80);
+            border: 1px solid rgba(255, 224, 214, 0.35); animation: softGlow 3.4s infinite ease-in-out;
+        }
+        .newyear-card .sub-top { font-size: 0.8rem; font-weight: 700; color: #FDE5DC; letter-spacing: 0.06em; margin-bottom: 6px; }
+        .newyear-card .big-title {
+            font-size: clamp(1.7rem, 6vw, 2.7rem); font-weight: 900; letter-spacing: 0.06em; direction: ltr;
+            background: linear-gradient(90deg, #FFE4DC, #FFFFFF, #F8D5C8);
+            -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.2;
+        }
+        .newyear-card .sub-bottom { font-size: 0.8rem; color: rgba(255,255,255,0.9); margin-top: 8px; }
+
+        footer {
+            background: color-mix(in srgb, var(--card) 75%, transparent);
+            border-top: 1px solid var(--border); padding: 18px 16px; text-align: center; margin-top: auto;
+        }
+        .footer-credit { font-size: 0.9rem; font-weight: 800; color: var(--primary); }
+        .footer-note { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+        /* ============================
+           6. النوافذ المنبثقة (Modals)
+           ============================ */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 40;
+            background: rgba(20, 12, 18, 0.62); backdrop-filter: blur(4px);
+            display: flex; align-items: flex-end; justify-content: center;
+        }
+        @media (min-width: 640px) { .modal-overlay { align-items: center; padding: 16px; } }
+        .modal-overlay.center-always { align-items: center; padding: 16px; z-index: 50; }
+        .hidden { display: none !important; }
+
+        .modal-box {
+            background: var(--bg); border: 1px solid var(--border); width: 100%; max-width: 720px; height: 90vh;
+            border-radius: 26px 26px 0 0; display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.35); animation: slideUp 0.22s ease-out;
+        }
+        @media (min-width: 640px) { .modal-box { height: 84vh; border-radius: 26px; } }
+
+        .modal-small {
+            background: var(--card); border: 1px solid var(--border); width: 100%; max-width: 420px;
+            border-radius: 24px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+            animation: fadeIn 0.2s ease-out; max-height: 85vh; overflow-y: auto;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+        .modal-header { padding: 18px 20px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+        .modal-header-left { display: flex; align-items: center; gap: 12px; }
+        .modal-icon-wrap { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; }
+        .modal-cat-pill { font-size: 0.68rem; background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 99px; }
+        .modal-close { width: 38px; height: 38px; border-radius: 50%; border: none; background: rgba(255,255,255,0.22); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .modal-toolbar { padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+
+        /* شريط الفرز داخل المادة */
+        .sort-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap;
+        }
+        .sort-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .sort-pill {
+            border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+            padding: 5px 11px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+        }
+        .sort-pill.active { background: var(--primary); color: #fff; border-color: transparent; }
+
+        .btn-primary {
+            width: 100%; padding: 12px 16px; border-radius: 14px; border: none;
+            background: var(--primary); color: #fff; font-size: 0.9rem; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn-success { background: var(--success); color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; flex: 1; }
+        .btn-soft { background: var(--card-soft); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+        .btn-danger { background: var(--danger); color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; flex: 1; }
+
+        .upload-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+        .field label { display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+        .input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.86rem; outline: none; }
+        .input:focus { border-color: var(--primary); }
+        .row-gap { display: flex; gap: 8px; }
+
+        .lectures-list { padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+        .lecture-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); transition: border-color 0.2s ease; }
+        .lecture-card.starred { border-color: color-mix(in srgb, var(--star) 60%, transparent); }
+        .lecture-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .lecture-top-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
+        .pdf-badge { width: 42px; height: 42px; border-radius: 12px; background: var(--danger-bg); color: var(--danger); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .lecture-title { font-size: 0.95rem; font-weight: 800; color: var(--text); word-break: break-word; }
+        .lecture-meta { font-size: 0.72rem; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        .star-btn {
+            width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--card-soft); color: var(--muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .star-btn.active { color: var(--star); background: var(--warning-bg); border-color: transparent; }
+        .star-btn.active svg { fill: currentColor; }
+
+        .status-btn {
+            border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px;
+            font-size: 0.68rem; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 4px;
+            background: var(--warning-bg); color: var(--warning);
+        }
+        .status-btn.done { background: var(--success-bg); color: var(--success); border-color: transparent; }
+
+        .lecture-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--warning-bg); border: 1px solid rgba(183, 121, 31, 0.2); color: var(--text); font-size: 0.78rem; white-space: pre-line; }
+        .lecture-actions { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+        .btn-open { flex: 1; min-width: 110px; padding: 9px 12px; border-radius: 12px; border: none; background: var(--primary); color: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-act { padding: 9px 11px; border-radius: 12px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-act.dl { background: var(--primary-light); color: var(--primary); }
+        .btn-act.note { background: var(--warning-bg); color: var(--warning); }
+        .btn-act.del { background: var(--danger-bg); color: var(--danger); }
+        .empty-state { text-align: center; padding: 42px 16px; color: var(--muted); }
+        .search-item { padding: 11px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; margin-bottom: 8px; }
+
+        #toast-container { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 250; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+        .toast { pointer-events: auto; padding: 11px 18px; border-radius: 16px; font-size: 0.83rem; font-weight: 700; color: #fff; background: #2F242C; box-shadow: 0 12px 28px rgba(0,0,0,0.22); text-align: center; max-width: 420px; animation: fadeIn 0.2s ease-out; }
+        .toast.error { background: #C84B59; }
+        .toast.celebrate { background: linear-gradient(135deg, #6D425F, #B57A80); border: 1px solid rgba(255,224,214,0.6); }
+
+        .confetti-piece { position: fixed; z-index: 100; pointer-events: none; width: 9px; height: 9px; border-radius: 2px; animation: confettiFall 2.4s ease-out forwards; }
+        @keyframes confettiFall { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) rotate(540deg); opacity: 0; } }
     </style>
 </head>
-<body class="bg-calm-bg text-calm-text dark:bg-calm-darkBg dark:text-calm-darkText min-h-screen flex flex-col justify-between selection:bg-calm-primary selection:text-white">
+<body>
 
-    <!-- حاوية الإشعارات المخصصة (بديل alert) -->
-    <div id="toast-container" class="fixed top-4 left-4 right-4 z-50 flex flex-col items-center pointer-events-none gap-2"></div>
+    <div id="toast-container"></div>
 
-    <!-- الهيدر العلوي -->
-    <header class="bg-white/80 dark:bg-calm-darkCard/80 backdrop-blur-md sticky top-0 z-30 border-b border-gray-200/60 dark:border-gray-800 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-calm-primary to-teal-700 text-white flex items-center justify-center shadow-md">
-                    <i class="fa-solid fa-book-medical text-xl"></i>
+    <!-- شاشة قفل التطبيق (4 أرقام) -->
+    <div id="lock-screen" class="lock-screen hidden">
+        <div class="lock-card">
+            <div class="lock-badge">
+                <svg class="icon" style="width:30px;height:30px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="lock-title">حقيبة المحاضرات مقفولة</div>
+            <div class="lock-sub">أدخلي الرمز السري المكوّن من 4 أرقام</div>
+            <div id="pin-dots" class="pin-dots">
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+            </div>
+            <div class="pin-pad">
+                <button class="pin-key" onclick="pressPin('1')">1</button>
+                <button class="pin-key" onclick="pressPin('2')">2</button>
+                <button class="pin-key" onclick="pressPin('3')">3</button>
+                <button class="pin-key" onclick="pressPin('4')">4</button>
+                <button class="pin-key" onclick="pressPin('5')">5</button>
+                <button class="pin-key" onclick="pressPin('6')">6</button>
+                <button class="pin-key" onclick="pressPin('7')">7</button>
+                <button class="pin-key" onclick="pressPin('8')">8</button>
+                <button class="pin-key" onclick="pressPin('9')">9</button>
+                <span class="pin-key empty"></span>
+                <button class="pin-key" onclick="pressPin('0')">0</button>
+                <button class="pin-key del-key" onclick="deletePinDigit()" aria-label="مسح">
+                    <svg class="icon" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+                </button>
+            </div>
+            <div id="lock-error" class="lock-error"></div>
+        </div>
+    </div>
+
+    <!-- الهيدر -->
+    <header>
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7v6M9 10h6"/></svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-extrabold text-calm-primary dark:text-teal-300 tracking-tight">حقيبة المحاضرات</h1>
-                    <p class="text-xs text-calm-muted dark:text-gray-400">تنظيم ذكي لمواد المعهد</p>
+                    <h1>حقيبة المحاضرات</h1>
+                    <p>تنظيم ذكي لمواد المعهد (أوفلاين بالكامل)</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <!-- زر تثبيت التطبيق على الهاتف -->
-                <button onclick="openInstallGuide()" id="install-app-btn" class="px-3 py-2 rounded-xl bg-calm-primary/10 text-calm-primary dark:bg-teal-900/50 dark:text-teal-300 hover:bg-calm-primary hover:text-white text-xs font-bold flex items-center gap-1.5 transition" title="تثبيت كتطبيق على الهاتف">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
-                    <span class="hidden sm:inline">تثبيت التطبيق</span>
+            <div class="header-actions">
+                <button onclick="openPinSettings()" class="icon-btn primary-soft" title="قفل التطبيق برمز سري" id="pin-header-btn">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 </button>
-                <!-- زر البحث السريع -->
-                <button onclick="toggleSearchModal()" class="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-calm-text dark:text-gray-300 hover:bg-calm-primary/10 transition" title="بحث في المحاضرات">
-                    <i class="fa-solid fa-magnifying-glass"></i>
+                <button onclick="toggleSearchModal()" class="icon-btn" title="بحث">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </button>
-                <!-- زر الوضع الليلي/النهاري -->
-                <button onclick="toggleDarkMode()" id="theme-toggle" class="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-calm-text dark:text-amber-300 hover:bg-calm-primary/10 transition" title="تغيير المظهر">
-                    <i class="fa-solid fa-moon" id="theme-icon"></i>
+                <button onclick="toggleDarkMode()" class="icon-btn" title="تغيير المظهر" id="theme-toggle">
+                    <svg class="icon" id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- المحتوى الرئيسي -->
-    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-grow">
-
-        <!-- بطاقة الإهداء الترحيبية -->
-        <section class="mb-8 relative overflow-hidden rounded-3xl bg-gradient-to-l from-calm-primary/15 via-teal-500/10 to-amber-500/10 dark:from-teal-900/40 dark:via-gray-800/60 dark:to-amber-900/20 border border-calm-primary/20 dark:border-teal-800/40 p-6 sm:p-8 text-center shadow-sm">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/80 dark:bg-gray-800/80 text-amber-500 shadow-sm mb-3">
-                <i class="fa-solid fa-sparkles text-lg"></i>
+    <!-- المحتوى -->
+    <main class="container">
+        <section class="hero-card">
+            <div class="hero-badge">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>
             </div>
-            <h2 class="text-xl sm:text-2xl font-bold text-calm-text dark:text-white leading-relaxed">
-                " لذات العيون الناعسة كل عام وانتِ بكل الخير "
-            </h2>
-            <p class="text-sm text-calm-muted dark:text-gray-400 mt-2">
-                مساحتكِ الدراسية الخاصة، مرتبة بكل حب لتسهيل رحلتكِ العلمية
-            </p>
+            <h2>" إلى رشا بداية عام جديد تمنياتي لكِ بكل السعادة "</h2>
+            <p>مساحتكِ الدراسية الخاصة، مرتبة بأناقة لتسهيل رحلتكِ العلمية في 2027</p>
         </section>
 
-        <!-- شريط الإحصائيات السريعة -->
-        <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
-            <div class="bg-white dark:bg-calm-darkCard p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm text-center">
-                <span class="block text-2xl font-extrabold text-calm-primary dark:text-teal-400" id="stat-subjects">8</span>
-                <span class="text-xs text-calm-muted dark:text-gray-400 font-medium">المواد الدراسية</span>
+        <!-- الإحصائيات -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-value" id="stat-subjects">8</span>
+                <span class="stat-label">المواد الدراسية</span>
             </div>
-            <div class="bg-white dark:bg-calm-darkCard p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm text-center">
-                <span class="block text-2xl font-extrabold text-amber-600 dark:text-amber-400" id="stat-lectures">0</span>
-                <span class="text-xs text-calm-muted dark:text-gray-400 font-medium">ملفات PDF</span>
+            <div class="stat-card">
+                <span class="stat-value" id="stat-lectures">0</span>
+                <span class="stat-label">ملفات PDF</span>
             </div>
-            <div class="bg-white dark:bg-calm-darkCard p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm text-center">
-                <span class="block text-2xl font-extrabold text-indigo-600 dark:text-indigo-400" id="stat-notes">0</span>
-                <span class="text-xs text-calm-muted dark:text-gray-400 font-medium">الملاحظات</span>
+            <div class="stat-card">
+                <span class="stat-value" id="stat-done">0</span>
+                <span class="stat-label">تمت دراستها</span>
             </div>
         </div>
 
-        <!-- عنوان الأقسام -->
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-bold flex items-center gap-2">
-                <span class="w-2 h-6 rounded-full bg-calm-primary inline-block"></span>
-                المواد الدراسية (مرتبة أكاديمياً)
-            </h3>
-            <span class="text-xs text-calm-muted dark:text-gray-400 bg-white dark:bg-calm-darkCard px-3 py-1 rounded-full border border-gray-200 dark:border-gray-700">
-                اضغطي على المادة لفتحها
-            </span>
+        <!-- شريط نسبة الإنجاز الكلية -->
+        <div class="progress-card">
+            <div class="progress-head">
+                <span>نسبة الإنجاز الكلية</span>
+                <span class="pct" id="progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-sub" id="progress-sub">أضيفي محاضرات وحددي ما أكملته لمتابعة تقدمكِ</div>
         </div>
 
-        <!-- شبكة المواد الدراسية -->
-        <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 mb-10">
-            <!-- يتم توليد البطاقات بواسطة JavaScript -->
-        </div>
-
-        <!-- بطاقة عيد الميلاد التفاعلية في آخر التطبيق -->
-        <section class="mt-12 mb-6">
-            <div onclick="celebrateBirthday()" class="birthday-card cursor-pointer relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#2C3E50] via-[#4A7C7E] to-[#2C3E50] text-white p-6 sm:p-8 text-center shadow-lg border border-amber-300/30 select-none group">
-                <!-- زخارف خلفية -->
-                <div class="absolute -top-6 -right-6 w-24 h-24 bg-amber-400/20 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
-                <div class="absolute -bottom-6 -left-6 w-24 h-24 bg-teal-300/20 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
-                
-                <div class="relative z-10 flex flex-col items-center">
-                    <div class="flex items-center gap-2 text-amber-300 text-sm font-bold tracking-widest uppercase mb-2">
-                        <i class="fa-solid fa-cake-candles animate-bounce"></i>
-                        <span>يوم مميز جداً</span>
-                        <i class="fa-solid fa-cake-candles animate-bounce"></i>
+        <!-- أدوات الدراسة: مؤقت Pomodoro + عداد الامتحانات -->
+        <div class="tools-grid">
+            <!-- مؤقت المذاكرة -->
+            <div class="tool-card">
+                <div class="tool-head">
+                    <div class="tool-title">
+                        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>مؤقت المذاكرة (Pomodoro)</span>
                     </div>
-                    
-                    <div class="text-3xl sm:text-5xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-amber-200 my-1 font-sans" dir="ltr">
-                        H.B.D 12.12
-                    </div>
-                    
-                    <p class="text-xs sm:text-sm text-teal-100 mt-2 flex items-center gap-1.5">
-                        <span>اضغطي هنا للاحتفال</span>
-                        <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
-                    </p>
+                    <span class="mode-pill" id="pomo-mode-pill">دراسة • 25 د</span>
+                </div>
+                <div class="pomo-display" id="pomo-display">25:00</div>
+                <div class="pomo-controls">
+                    <button class="pomo-btn primary" id="pomo-toggle-btn" onclick="togglePomodoro()">بدء</button>
+                    <button class="pomo-btn" onclick="switchPomodoroMode()" title="تبديل بين دراسة وراحة">تبديل</button>
+                    <button class="pomo-btn" onclick="resetPomodoro()">إعادة</button>
                 </div>
             </div>
-        </section>
 
+            <!-- عداد الامتحانات -->
+            <div class="tool-card">
+                <div class="tool-head">
+                    <div class="tool-title">
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>عداد الامتحانات القادمة</span>
+                    </div>
+                    <button class="btn-mini" onclick="openExamModal()">+ إضافة موعد</button>
+                </div>
+                <div class="exam-list" id="exam-list">
+                    <div style="text-align:center;font-size:0.76rem;color:var(--muted);padding:18px 0;">لا توجد مواعيد امتحانات مضافة بعد</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شريط المساحة والنسخ الاحتياطي -->
+        <div class="utility-bar">
+            <div class="storage-info">
+                <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                <span>المساحة المستخدمة: <strong id="stat-storage">0 KB</strong></span>
+            </div>
+            <div class="backup-actions">
+                <button onclick="exportBackup()" class="btn-mini">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>نسخة احتياطية</span>
+                </button>
+                <button onclick="document.getElementById('restore-input').click()" class="btn-mini">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>استعادة</span>
+                </button>
+                <input type="file" id="restore-input" accept="application/json,.json" class="hidden" onchange="importBackup(event)">
+            </div>
+        </div>
+
+        <div class="section-head">
+            <h3 class="section-title">المواد الدراسية (مرتبة أكاديمياً)</h3>
+            <span class="hint-pill">اضغطي على المادة لفتحها</span>
+        </div>
+
+        <div id="subjects-grid" class="subjects-grid"></div>
+
+        <section class="newyear-card" onclick="celebrateNewYear()">
+            <div class="sub-top">عام سعيد ومليء بالنجاح</div>
+            <div class="big-title">HAPPY NEW YEAR 2027</div>
+            <div class="sub-bottom">اضغطي هنا للاحتفال ✨🎉</div>
+        </section>
     </main>
 
-    <!-- الفوتر وحقوق التطبيق -->
-    <footer class="bg-white/60 dark:bg-calm-darkCard/60 border-t border-gray-200/60 dark:border-gray-800 py-5 text-center mt-auto">
-        <div class="max-w-5xl mx-auto px-4">
-            <p class="text-sm font-bold text-calm-primary dark:text-teal-300 flex items-center justify-center gap-2">
-                <i class="fa-solid fa-heart text-rose-500 text-xs animate-pulse"></i>
-                <span>من وعد الشيباني صُنع لعيونها</span>
-                <i class="fa-solid fa-heart text-rose-500 text-xs animate-pulse"></i>
-            </p>
-            <p class="text-[11px] text-calm-muted dark:text-gray-500 mt-1">
-                جميع الملفات تُحفظ بأمان داخل جهازكِ الخاص لسرعة الوصول وبدون الحاجة للإنترنت
-            </p>
-        </div>
+    <footer>
+        <p class="footer-credit">صُنع بيد وعد الشيباني</p>
+        <p class="footer-note">جميع الملفات تُحفظ بأمان داخل جهازكِ الخاص وتعمل بدون إنترنت بالكامل</p>
     </footer>
 
-    <!-- ========================================== -->
-    <!-- نافذة (Modal) عرض تفاصيل المادة والمحاضرات -->
-    <!-- ========================================== -->
-    <div id="subject-modal" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
-        <div class="bg-calm-bg dark:bg-calm-darkBg w-full max-w-3xl h-[90vh] sm:h-[85vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 fade-in">
-            
-            <!-- رأس النافذة -->
-            <div id="modal-header" class="p-5 text-white flex items-center justify-between shrink-0 bg-calm-primary">
-                <div class="flex items-center gap-3">
-                    <div id="modal-icon-box" class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
-                        <i id="modal-icon" class="fa-solid fa-book"></i>
-                    </div>
+    <!-- نافذة إضافة موعد امتحان -->
+    <div id="exam-modal" class="modal-overlay center-always hidden">
+        <div class="modal-small">
+            <h3 style="font-size:1.05rem;font-weight:800;color:var(--primary);margin-bottom:10px;">إضافة موعد امتحان جديد</h3>
+            <form id="exam-form" onsubmit="saveExam(event)" style="display:flex;flex-direction:column;gap:10px;">
+                <div class="field">
+                    <label>اسم المادة أو الامتحان</label>
+                    <input type="text" id="exam-title-input" required placeholder="مثال: تشريح وفسلجة - الفصل الأول" class="input">
+                </div>
+                <div class="field">
+                    <label>تاريخ الامتحان</label>
+                    <input type="date" id="exam-date-input" required class="input">
+                </div>
+                <div class="row-gap" style="margin-top:4px;">
+                    <button type="submit" class="btn-primary" style="flex:1;padding:10px;">حفظ الموعد</button>
+                    <button type="button" onclick="closeExamModal()" class="btn-soft">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إعدادات القفل (4 أرقام) -->
+    <div id="pin-modal" class="modal-overlay center-always hidden">
+        <div class="modal-small">
+            <h3 style="font-size:1.05rem;font-weight:800;color:var(--primary);margin-bottom:6px;">قفل التطبيق (4 أرقام)</h3>
+            <p id="pin-status-text" style="font-size:0.78rem;color:var(--muted);margin-bottom:14px;"></p>
+
+            <form id="pin-form" onsubmit="savePinCode(event)" style="display:flex;flex-direction:column;gap:10px;">
+                <div class="field hidden" id="current-pin-wrap">
+                    <label>الرمز الحالي (للتغيير أو الإلغاء)</label>
+                    <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="current-pin-input" placeholder="••••" class="input" style="text-align:center;letter-spacing:0.4em;font-size:1.1rem;">
+                </div>
+                <div class="field">
+                    <label id="new-pin-label">أدخلي رمزاً جديداً من 4 أرقام</label>
+                    <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="new-pin-input" placeholder="••••" class="input" style="text-align:center;letter-spacing:0.4em;font-size:1.1rem;">
+                </div>
+                <div class="field">
+                    <label>تأكيد الرمز</label>
+                    <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="confirm-pin-input" placeholder="••••" class="input" style="text-align:center;letter-spacing:0.4em;font-size:1.1rem;">
+                </div>
+                <div class="row-gap" style="margin-top:4px;">
+                    <button type="submit" class="btn-primary" style="flex:1;padding:10px;">حفظ القفل</button>
+                    <button type="button" onclick="closePinSettings()" class="btn-soft">إغلاق</button>
+                </div>
+            </form>
+
+            <div id="pin-active-actions" class="row-gap hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+                <button type="button" onclick="lockAppNow()" class="btn-soft" style="flex:1;color:var(--primary);">قفل الآن</button>
+                <button type="button" onclick="disablePinCode()" class="btn-danger" style="flex:1;">إلغاء القفل</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المادة -->
+    <div id="subject-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div id="modal-header" class="modal-header">
+                <div class="modal-header-left">
+                    <div class="modal-icon-wrap" id="modal-icon-wrap"></div>
                     <div>
-                        <span id="modal-category" class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full">العلوم الأساسية</span>
-                        <h2 id="modal-title" class="text-xl font-bold mt-1">اسم المادة</h2>
+                        <span id="modal-category" class="modal-cat-pill"></span>
+                        <h2 id="modal-title" style="font-size:1.15rem;font-weight:800;margin-top:3px;"></h2>
                     </div>
                 </div>
-                <button onclick="closeSubjectModal()" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+                <button onclick="closeSubjectModal()" class="modal-close" aria-label="إغلاق">
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
 
-            <!-- شريط إضافة محاضرة جديدة -->
-            <div class="p-4 bg-white dark:bg-calm-darkCard border-b border-gray-200 dark:border-gray-800 shrink-0">
-                <button onclick="toggleUploadForm()" id="btn-show-upload" class="w-full py-3 px-4 rounded-2xl bg-calm-primary hover:bg-teal-700 text-white font-bold shadow-sm flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
-                    <span>إضافة محاضرة PDF جديدة لهذه المادة</span>
+            <div class="modal-toolbar">
+                <button onclick="toggleUploadForm()" class="btn-primary">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>إضافة محاضرة PDF جديدة</span>
                 </button>
 
-                <!-- نموذج رفع الملف والملاحظة (مخفي افتراضياً) -->
-                <form id="upload-form" onsubmit="handleFileUpload(event)" class="hidden mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 space-y-3 fade-in">
-                    <div>
-                        <label class="block text-xs font-bold mb-1 text-calm-text dark:text-gray-300">عنوان المحاضرة (مثال: المحاضرة الأولى - الجهاز العصبي)</label>
-                        <input type="text" id="lecture-title" required placeholder="اكتبي عنوان المحاضرة هنا..." class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-calm-primary">
+                <!-- شريط الفرز والتنظيم -->
+                <div class="sort-bar">
+                    <span style="font-size:0.74rem;font-weight:700;color:var(--muted);">ترتيب المحاضرات:</span>
+                    <div class="sort-pills">
+                        <button class="sort-pill active" data-sort="newest" onclick="setSortMode('newest')">الأحدث</button>
+                        <button class="sort-pill" data-sort="oldest" onclick="setSortMode('oldest')">الأقدم</button>
+                        <button class="sort-pill" data-sort="starred" onclick="setSortMode('starred')">الأهم أولاً ★</button>
                     </div>
+                </div>
 
-                    <div>
-                        <label class="block text-xs font-bold mb-1 text-calm-text dark:text-gray-300">اختيار ملف الـ PDF من الجهاز</label>
-                        <input type="file" id="lecture-file" accept="application/pdf,.pdf" required class="w-full text-sm text-gray-500 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-calm-primary/10 file:text-calm-primary hover:file:bg-calm-primary/20 cursor-pointer bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-1">
+                <form id="upload-form" onsubmit="handleFileUpload(event)" class="upload-form hidden">
+                    <div class="field">
+                        <label>عنوان المحاضرة</label>
+                        <input type="text" id="lecture-title" required placeholder="مثال: المحاضرة الأولى - الجهاز العصبي" class="input">
                     </div>
-
-                    <div>
-                        <label class="block text-xs font-bold mb-1 text-calm-text dark:text-gray-300">ملاحظة حول المحاضرة (اختياري)</label>
-                        <textarea id="lecture-note" rows="2" placeholder="اكتبي أي ملاحظة مهمة، موعد امتحان، أو تلخيص بسيط..." class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-calm-primary"></textarea>
+                    <div class="field">
+                        <label>اختيار ملف PDF من الجهاز</label>
+                        <input type="file" id="lecture-file" accept="application/pdf,.pdf" required class="input">
                     </div>
-
-                    <div class="flex gap-2 pt-1">
-                        <button type="submit" id="btn-submit-upload" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-check"></i>
-                            <span>حفظ المحاضرة</span>
-                        </button>
-                        <button type="button" onclick="toggleUploadForm()" class="px-4 py-2.5 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold text-sm hover:bg-gray-300 transition">
-                            إلغاء
-                        </button>
+                    <div class="field">
+                        <label>ملاحظة (اختياري)</label>
+                        <textarea id="lecture-note" rows="2" placeholder="أي ملاحظة مهمة أو تلخيص..." class="input"></textarea>
+                    </div>
+                    <div class="row-gap">
+                        <button type="submit" id="btn-submit-upload" class="btn-success">حفظ المحاضرة</button>
+                        <button type="button" onclick="toggleUploadForm()" class="btn-soft">إلغاء</button>
                     </div>
                 </form>
             </div>
 
-            <!-- قائمة المحاضرات المرفوعة -->
-            <div id="lectures-list" class="p-4 sm:p-5 overflow-y-auto flex-grow space-y-3">
-                <!-- يتم عرض المحاضرات هنا -->
-            </div>
-
+            <div id="lectures-list" class="lectures-list"></div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- نافذة تعديل الملاحظة                       -->
-    <!-- ========================================== -->
-    <div id="note-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-calm-darkCard w-full max-w-md rounded-3xl p-5 shadow-2xl border border-gray-200 dark:border-gray-700 fade-in">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="font-bold text-lg flex items-center gap-2 text-calm-primary dark:text-teal-300">
-                    <i class="fa-solid fa-pen-to-square"></i>
-                    <span>ملاحظات المحاضرة</span>
-                </h3>
-                <button onclick="closeNoteModal()" class="text-gray-400 hover:text-gray-600">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <p id="note-lecture-name" class="text-xs text-calm-muted dark:text-gray-400 mb-3 font-medium"></p>
-            <textarea id="edit-note-textarea" rows="4" placeholder="اكتبي ملاحظاتكِ هنا..." class="w-full p-3 rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-calm-primary mb-4"></textarea>
-            <div class="flex gap-2">
-                <button onclick="saveEditedNote()" class="flex-1 py-2.5 rounded-xl bg-calm-primary hover:bg-teal-700 text-white font-bold text-sm transition">
-                    حفظ الملاحظة
-                </button>
-                <button onclick="closeNoteModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-bold text-sm">
-                    إلغاء
-                </button>
+    <!-- نافذة تعديل الملاحظة -->
+    <div id="note-modal" class="modal-overlay center-always hidden">
+        <div class="modal-small">
+            <h3 style="font-size:1.05rem;font-weight:800;color:var(--primary);margin-bottom:6px;">ملاحظات المحاضرة</h3>
+            <p id="note-lecture-name" style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;"></p>
+            <textarea id="edit-note-textarea" rows="4" placeholder="اكتبي ملاحظاتكِ هنا..." class="input" style="margin-bottom:12px;"></textarea>
+            <div class="row-gap">
+                <button onclick="saveEditedNote()" class="btn-primary" style="flex:1;padding:10px;">حفظ الملاحظة</button>
+                <button onclick="closeNoteModal()" class="btn-soft">إلغاء</button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- نافذة البحث الشامل                         -->
-    <!-- ========================================== -->
-    <div id="search-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-start justify-center pt-16 p-4">
-        <div class="bg-white dark:bg-calm-darkCard w-full max-w-lg rounded-3xl p-5 shadow-2xl border border-gray-200 dark:border-gray-700 fade-in">
-            <div class="flex items-center gap-2 border-b border-gray-200 dark:border-gray-700 pb-3 mb-3">
-                <i class="fa-solid fa-magnifying-glass text-calm-primary"></i>
-                <input type="text" id="global-search-input" oninput="performGlobalSearch()" placeholder="ابحثي عن اسم محاضرة أو ملاحظة..." class="w-full bg-transparent text-sm focus:outline-none">
-                <button onclick="toggleSearchModal()" class="text-gray-400 hover:text-gray-600">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+    <!-- نافذة البحث -->
+    <div id="search-modal" class="modal-overlay center-always hidden" style="align-items:flex-start;padding-top:64px;">
+        <div class="modal-small">
+            <div class="row-gap" style="align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:10px;">
+                <input type="text" id="global-search-input" oninput="performGlobalSearch()" placeholder="ابحثي عن اسم محاضرة أو ملاحظة..." class="input">
+                <button onclick="toggleSearchModal()" class="btn-soft" style="padding:10px;">إغلاق</button>
             </div>
-            <div id="search-results" class="max-h-72 overflow-y-auto space-y-2 text-sm">
-                <p class="text-center text-xs text-calm-muted py-6">اكتبي للبحث في جميع المواد والمحاضرات...</p>
+            <div id="search-results" style="max-height:280px;overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد الحذف -->
+    <div id="delete-modal" class="modal-overlay center-always hidden">
+        <div class="modal-small" style="max-width:360px;text-align:center;">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">حذف المحاضرة؟</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">هل أنتِ متأكدة من حذف هذا الملف وملاحظاته؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            <div class="row-gap">
+                <button id="confirm-delete-btn" class="btn-danger">نعم، احذف</button>
+                <button onclick="closeDeleteModal()" class="btn-soft" style="flex:1;">تراجع</button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- نافذة تأكيد الحذف (بديل confirm)           -->
-    <!-- ========================================== -->
-    <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-calm-darkCard w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border border-gray-200 dark:border-gray-700 fade-in">
-            <div class="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-900/30 text-rose-600 flex items-center justify-center mx-auto mb-3 text-2xl">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h3 class="font-bold text-lg mb-1">حذف المحاضرة؟</h3>
-            <p class="text-xs text-calm-muted dark:text-gray-400 mb-5">هل أنتِ متأكدة من حذف هذا الملف وملاحظاته؟ لا يمكن التراجع عن هذا الإجراء.</p>
-            <div class="flex gap-2">
-                <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
-                    نعم، احذف
-                </button>
-                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-sm">
-                    تراجع
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- نافذة دليل تثبيت التطبيق أو تحويله لـ APK   -->
-    <!-- ========================================== -->
-    <div id="install-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-calm-darkCard w-full max-w-md rounded-3xl p-6 shadow-2xl border border-gray-200 dark:border-gray-700 fade-in max-h-[85vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-lg flex items-center gap-2 text-calm-primary dark:text-teal-300">
-                    <i class="fa-solid fa-mobile-screen"></i>
-                    <span>تثبيت التطبيق على الهاتف</span>
-                </h3>
-                <button onclick="closeInstallGuide()" class="text-gray-400 hover:text-gray-600">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- زر التثبيت المباشر (يظهر تلقائياً إذا دعمه المتصفح) -->
-            <button id="native-install-trigger" onclick="triggerNativeInstall()" class="hidden w-full py-3 mb-4 rounded-2xl bg-gradient-to-r from-calm-primary to-teal-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2">
-                <i class="fa-solid fa-download"></i>
-                <span>تثبيت الآن مباشرة على الشاشة الرئيسية</span>
-            </button>
-
-            <div class="space-y-4 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                <div class="p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/50 dark:border-teal-800/40">
-                    <h4 class="font-bold text-calm-primary dark:text-teal-300 mb-1 flex items-center gap-1.5">
-                        <i class="fa-brands fa-android"></i>
-                        <span>الطريقة الأولى: التثبيت السريع (الأندرويد والآيفون)</span>
-                    </h4>
-                    <ol class="list-decimal list-inside space-y-1 text-xs leading-relaxed">
-                        <li>افتحي رابط التطبيق في متصفح <b>Chrome</b> (للأندرويد) أو <b>Safari</b> (للآيفون).</li>
-                        <li>اضغطي على قائمة الخيارات <i class="fa-solid fa-ellipsis-vertical mx-1"></i> أو زر المشاركة <i class="fa-solid fa-arrow-up-from-bracket mx-1"></i>.</li>
-                        <li>اختاري <b>"الإضافة إلى الشاشة الرئيسية" (Add to Home Screen)</b> أو <b>"تثبيت التطبيق"</b>.</li>
-                        <li>سيظهر التطبيق بأيقونة مستقلة ويعمل بدون شريط متصفح وبدون إنترنت!</li>
-                    </ol>
-                </div>
-
-                <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/40">
-                    <h4 class="font-bold text-amber-700 dark:text-amber-300 mb-1 flex items-center gap-1.5">
-                        <i class="fa-solid fa-box-open"></i>
-                        <span>الطريقة الثانية: استخراج ملف APK رسمي</span>
-                    </h4>
-                    <p class="text-xs leading-relaxed">
-                        لتحويل هذا الكود إلى ملف <b>APK</b> جاهز للإرسال عبر التليجرام أو الواتساب، يمكنك استخدام أداة مجانية مثل <b>Website 2 APK Builder</b> أو موقع <b>AppsGeyser</b> أو <b>PWABuilder</b> ورفع هذا الملف إليه ليقوم بتوليد ملف APK خلال ثوانٍ.
-                    </p>
-                </div>
-            </div>
-
-            <button onclick="closeInstallGuide()" class="w-full mt-5 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-sm">
-                فهمت ذلك
-            </button>
-        </div>
-    </div>
-
-    <!-- البرمجة والتفاعلية -->
     <script>
-        /**
-         * 1. بيانات المواد الدراسية مرتبة حسب المعايير الأكاديمية الطبية/التمريضية:
-         * - تبدأ بالعلوم الطبية الأساسية (تشريح، كيمياء، أحياء، مصطلحات)
-         * - ثم العلوم التمريضية التطبيقية (أساسيات التمريض، تمريض باطني جراحي)
-         * - ثم العلوم المساندة والمهارات (إحصاء حياتي، حاسوب)
-         */
+        /* ============================
+           أيقونات SVG مضمنة
+           ============================ */
+        const ICONS = {
+            anatomy: '<svg class="icon" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+            biochem: '<svg class="icon" viewBox="0 0 24 24"><path d="M10 2v7.31L4.5 19.5A2 2 0 0 0 6.24 22h11.52a2 2 0 0 0 1.74-2.5L14 9.31V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>',
+            microbio: '<svg class="icon" viewBox="0 0 24 24"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/></svg>',
+            terminology: '<svg class="icon" viewBox="0 0 24 24"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>',
+            fundamentals: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>',
+            medsurg: '<svg class="icon" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>',
+            biostats: '<svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+            computer: '<svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+            pdf: '<svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>',
+            eye: '<svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+            dl: '<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+            pen: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+            trash: '<svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+            star: '<svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+            check: '<svg class="icon" style="width:1em;height:1em;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+            clock: '<svg class="icon" style="width:1em;height:1em;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+            chevronLeft: '<svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>'
+        };
+
         const SUBJECTS = [
-            {
-                id: 'anatomy',
-                name: 'تشريح وفسلجة',
-                category: 'العلوم الطبية الأساسية',
-                icon: 'fa-heart-pulse',
-                color: 'from-rose-500 to-pink-600',
-                badgeBg: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300',
-                iconColor: 'text-rose-500'
-            },
-            {
-                id: 'biochem',
-                name: 'الكيمياء الحياتية',
-                category: 'العلوم الطبية الأساسية',
-                icon: 'fa-flask-vial',
-                color: 'from-teal-500 to-emerald-600',
-                badgeBg: 'bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300',
-                iconColor: 'text-teal-600'
-            },
-            {
-                id: 'microbio',
-                name: 'أحياء مجهرية',
-                category: 'العلوم الطبية الأساسية',
-                icon: 'fa-microscope',
-                color: 'from-indigo-500 to-purple-600',
-                badgeBg: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300',
-                iconColor: 'text-indigo-500'
-            },
-            {
-                id: 'terminology',
-                name: 'مصطلحات طبية',
-                category: 'اللغة والأساسيات',
-                icon: 'fa-language',
-                color: 'from-amber-500 to-orange-600',
-                badgeBg: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
-                iconColor: 'text-amber-600'
-            },
-            {
-                id: 'fundamentals',
-                name: 'أساسيات التمريض',
-                category: 'العلوم التمريضية',
-                icon: 'fa-user-nurse',
-                color: 'from-cyan-500 to-blue-600',
-                badgeBg: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-300',
-                iconColor: 'text-cyan-600'
-            },
-            {
-                id: 'medsurg',
-                name: 'تمريض باطني جراحي',
-                category: 'العلوم التمريضية',
-                icon: 'fa-stethoscope',
-                color: 'from-blue-600 to-indigo-700',
-                badgeBg: 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300',
-                iconColor: 'text-blue-600'
-            },
-            {
-                id: 'biostats',
-                name: 'إحصاء حياتي',
-                category: 'العلوم المساندة',
-                icon: 'fa-chart-column',
-                color: 'from-emerald-500 to-green-600',
-                badgeBg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
-                iconColor: 'text-emerald-600'
-            },
-            {
-                id: 'computer',
-                name: 'الحاسوب',
-                category: 'المهارات التقنية',
-                icon: 'fa-laptop-medical',
-                color: 'from-slate-600 to-gray-700',
-                badgeBg: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-                iconColor: 'text-slate-600 dark:text-slate-400'
-            }
+            { id: 'anatomy', name: 'تشريح وفسلجة', category: 'العلوم الطبية الأساسية', grad: 'linear-gradient(135deg, #D97E96, #B85D78)' },
+            { id: 'biochem', name: 'الكيمياء الحياتية', category: 'العلوم الطبية الأساسية', grad: 'linear-gradient(135deg, #7BAE9B, #598E7C)' },
+            { id: 'microbio', name: 'أحياء مجهرية', category: 'العلوم الطبية الأساسية', grad: 'linear-gradient(135deg, #9A85C0, #7662A0)' },
+            { id: 'terminology', name: 'مصطلحات طبية', category: 'اللغة والأساسيات', grad: 'linear-gradient(135deg, #DF9D81, #C57C61)' },
+            { id: 'fundamentals', name: 'أساسيات التمريض', category: 'العلوم التمريضية', grad: 'linear-gradient(135deg, #7FA9C9, #5B85A8)' },
+            { id: 'medsurg', name: 'تمريض باطني جراحي', category: 'العلوم التمريضية', grad: 'linear-gradient(135deg, #8E5B7D, #6D425F)' },
+            { id: 'biostats', name: 'إحصاء حياتي', category: 'العلوم المساندة', grad: 'linear-gradient(135deg, #8AB58E, #67916B)' },
+            { id: 'computer', name: 'الحاسوب', category: 'المهارات التقنية', grad: 'linear-gradient(135deg, #8F8A9E, #6B657B)' }
         ];
 
-        // متغيرات الحالة العامة
+        const PIN_STORAGE_KEY = 'rasha_app_pin_code';
+        const EXAMS_STORAGE_KEY = 'rasha_app_exams';
+        let enteredPin = '';
         let db = null;
         let currentSubjectId = null;
         let currentEditingNoteId = null;
+        let currentSortMode = 'newest';
         let allLecturesCache = [];
-        let deferredPrompt = null; // لحفظ حدث تثبيت التطبيق
 
-        /**
-         * إعداد ملف Manifest وأيقونة التطبيق برمجياً ليدعم التثبيت على الهاتف (PWA)
-         */
+        /* ============================
+           مؤقت Pomodoro (25 / 5 دقائق)
+           ============================ */
+        const POMO_STUDY_SEC = 25 * 60;
+        const POMO_BREAK_SEC = 5 * 60;
+        let pomoMode = 'study';
+        let pomoSeconds = POMO_STUDY_SEC;
+        let pomoTimer = null;
+
+        function renderPomodoro() {
+            const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+            const s = String(pomoSeconds % 60).padStart(2, '0');
+            document.getElementById('pomo-display').textContent = `${m}:${s}`;
+            const pill = document.getElementById('pomo-mode-pill');
+            pill.textContent = pomoMode === 'study' ? 'دراسة • 25 د' : 'راحة • 5 د';
+            pill.classList.toggle('break', pomoMode === 'break');
+            document.getElementById('pomo-toggle-btn').textContent = pomoTimer ? 'إيقاف مؤقت' : 'بدء';
+        }
+
+        function togglePomodoro() {
+            if (pomoTimer) {
+                clearInterval(pomoTimer);
+                pomoTimer = null;
+                renderPomodoro();
+                return;
+            }
+            pomoTimer = setInterval(() => {
+                pomoSeconds--;
+                if (pomoSeconds <= 0) {
+                    clearInterval(pomoTimer);
+                    pomoTimer = null;
+                    if (pomoMode === 'study') {
+                        pomoMode = 'break';
+                        pomoSeconds = POMO_BREAK_SEC;
+                        showToast('أحسنتِ يا رشا! انتهى وقت الدراسة، خذي 5 دقائق راحة ☕', 'celebrate');
+                    } else {
+                        pomoMode = 'study';
+                        pomoSeconds = POMO_STUDY_SEC;
+                        showToast('انتهت الراحة، جاهزة لجلسة دراسة جديدة؟ ✨');
+                    }
+                    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                }
+                renderPomodoro();
+            }, 1000);
+            renderPomodoro();
+        }
+
+        function switchPomodoroMode() {
+            if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
+            pomoMode = pomoMode === 'study' ? 'break' : 'study';
+            pomoSeconds = pomoMode === 'study' ? POMO_STUDY_SEC : POMO_BREAK_SEC;
+            renderPomodoro();
+        }
+
+        function resetPomodoro() {
+            if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
+            pomoSeconds = pomoMode === 'study' ? POMO_STUDY_SEC : POMO_BREAK_SEC;
+            renderPomodoro();
+        }
+
+        /* ============================
+           عداد الامتحانات القادمة
+           ============================ */
+        function getExams() {
+            try { return JSON.parse(localStorage.getItem(EXAMS_STORAGE_KEY) || '[]'); }
+            catch { return []; }
+        }
+
+        function saveExamsList(list) {
+            localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function openExamModal() {
+            document.getElementById('exam-form').reset();
+            document.getElementById('exam-modal').classList.remove('hidden');
+            document.getElementById('exam-title-input').focus();
+        }
+
+        function closeExamModal() {
+            document.getElementById('exam-modal').classList.add('hidden');
+        }
+
+        function saveExam(e) {
+            e.preventDefault();
+            const title = document.getElementById('exam-title-input').value.trim();
+            const date = document.getElementById('exam-date-input').value;
+            if (!title || !date) return;
+            const list = getExams();
+            list.push({ id: Date.now(), title, date });
+            list.sort((a, b) => a.date.localeCompare(b.date));
+            saveExamsList(list);
+            closeExamModal();
+            renderExams();
+            showToast('تمت إضافة موعد الامتحان');
+        }
+
+        function deleteExam(id) {
+            const list = getExams().filter(ex => ex.id !== id);
+            saveExamsList(list);
+            renderExams();
+            showToast('تم حذف الموعد');
+        }
+
+        function renderExams() {
+            const list = getExams();
+            const box = document.getElementById('exam-list');
+            if (!list.length) {
+                box.innerHTML = '<div style="text-align:center;font-size:0.76rem;color:var(--muted);padding:18px 0;">لا توجد مواعيد امتحانات مضافة بعد</div>';
+                return;
+            }
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            box.innerHTML = '';
+            list.forEach(ex => {
+                const target = new Date(ex.date + 'T00:00:00');
+                const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+                let label = '';
+                let cls = 'days-badge';
+                if (diffDays === 0) { label = 'اليوم!'; cls += ' today'; }
+                else if (diffDays === 1) { label = 'غداً'; cls += ' soon'; }
+                else if (diffDays > 1 && diffDays <= 5) { label = `باقي ${diffDays} أيام`; cls += ' soon'; }
+                else if (diffDays > 5) { label = `باقي ${diffDays} يوم`; }
+                else { label = 'انتهى'; }
+
+                const el = document.createElement('div');
+                el.className = 'exam-item';
+                el.innerHTML = `
+                    <div style="min-width:0;">
+                        <div class="exam-name">${escapeHTML(ex.title)}</div>
+                        <div class="exam-date" dir="ltr" style="text-align:right;">${ex.date}</div>
+                    </div>
+                    <div class="exam-right">
+                        <span class="${cls}">${label}</span>
+                        <button class="exam-del" onclick="deleteExam(${ex.id})" title="حذف">${ICONS.trash}</button>
+                    </div>
+                `;
+                box.appendChild(el);
+            });
+        }
+
+        /* ============================
+           نظام القفل (4 أرقام)
+           ============================ */
+        function getSavedPin() { return localStorage.getItem(PIN_STORAGE_KEY) || ''; }
+        function checkLockOnLoad() { if (getSavedPin()) lockAppNow(); }
+
+        function lockAppNow() {
+            if (!getSavedPin()) return;
+            closePinSettings();
+            enteredPin = '';
+            updatePinDots();
+            document.getElementById('lock-error').textContent = '';
+            document.getElementById('lock-screen').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function pressPin(digit) {
+            if (enteredPin.length >= 4) return;
+            enteredPin += digit;
+            updatePinDots();
+            document.getElementById('lock-error').textContent = '';
+            if (enteredPin.length === 4) {
+                setTimeout(() => {
+                    if (enteredPin === getSavedPin()) {
+                        document.getElementById('lock-screen').classList.add('hidden');
+                        document.body.style.overflow = '';
+                        enteredPin = '';
+                        updatePinDots();
+                    } else {
+                        const dots = document.getElementById('pin-dots');
+                        dots.classList.add('shake');
+                        document.getElementById('lock-error').textContent = 'الرمز غير صحيح، حاولي مرة أخرى';
+                        setTimeout(() => { dots.classList.remove('shake'); enteredPin = ''; updatePinDots(); }, 420);
+                    }
+                }, 120);
+            }
+        }
+
+        function deletePinDigit() {
+            if (!enteredPin.length) return;
+            enteredPin = enteredPin.slice(0, -1);
+            updatePinDots();
+        }
+
+        function updatePinDots() {
+            document.querySelectorAll('#pin-dots .pin-dot').forEach((dot, idx) => dot.classList.toggle('filled', idx < enteredPin.length));
+        }
+
+        function openPinSettings() {
+            const saved = getSavedPin();
+            document.getElementById('pin-form').reset();
+            if (saved) {
+                document.getElementById('pin-status-text').textContent = 'القفل مفعّل حالياً. يمكنكِ تغيير الرمز أو إلغائه أو قفل التطبيق الآن.';
+                document.getElementById('current-pin-wrap').classList.remove('hidden');
+                document.getElementById('new-pin-label').textContent = 'الرمز الجديد (4 أرقام)';
+                document.getElementById('pin-active-actions').classList.remove('hidden');
+            } else {
+                document.getElementById('pin-status-text').textContent = 'القفل غير مفعّل. أضيفي رمزاً من 4 أرقام لحماية محاضراتكِ.';
+                document.getElementById('current-pin-wrap').classList.add('hidden');
+                document.getElementById('new-pin-label').textContent = 'أدخلي رمزاً من 4 أرقام';
+                document.getElementById('pin-active-actions').classList.add('hidden');
+            }
+            document.getElementById('pin-modal').classList.remove('hidden');
+        }
+        function closePinSettings() { document.getElementById('pin-modal').classList.add('hidden'); }
+
+        function savePinCode(e) {
+            e.preventDefault();
+            const saved = getSavedPin();
+            const current = document.getElementById('current-pin-input').value.trim();
+            const nextPin = document.getElementById('new-pin-input').value.trim();
+            const confirmPin = document.getElementById('confirm-pin-input').value.trim();
+            if (saved && current !== saved) return showToast('الرمز الحالي غير صحيح', 'error');
+            if (!/^\d{4}$/.test(nextPin)) return showToast('يجب أن يتكون الرمز من 4 أرقام فقط', 'error');
+            if (nextPin !== confirmPin) return showToast('تأكيد الرمز غير مطابق', 'error');
+            localStorage.setItem(PIN_STORAGE_KEY, nextPin);
+            showToast('تم تفعيل قفل التطبيق بنجاح');
+            closePinSettings();
+        }
+
+        function disablePinCode() {
+            const saved = getSavedPin();
+            const current = document.getElementById('current-pin-input').value.trim();
+            if (saved && current !== saved) return showToast('أدخلي الرمز الحالي أولاً لإلغاء القفل', 'error');
+            localStorage.removeItem(PIN_STORAGE_KEY);
+            showToast('تم إلغاء قفل التطبيق');
+            closePinSettings();
+        }
+
+        /* ============================
+           Manifest
+           ============================ */
         function setupPWA() {
-            // أيقونة SVG عالية الجودة للتطبيق
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#4A7C7E"/><path fill="#ffffff" d="M160 128h192c17.7 0 32 14.3 32 32v192c0 17.7-14.3 32-32 32H160c-17.7 0-32-14.3-32-32V160c0-17.7 14.3-32 32-32zm80 64v48h-48v32h48v48h32v-48h48v-32h-48v-48h-32z"/></svg>`;
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="115" fill="#8E5B7D"/><path fill="#ffffff" d="M160 128h192c18 0 32 14 32 32v192c0 18-14 32-32 32H160c-18 0-32-14-32-32V160c0-18 14-32 32-32zm80 64v48h-48v32h48v48h32v-48h48v-32h-48v-48h-32z"/></svg>`;
             const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
-
             const manifest = {
-                name: 'حقيبة المحاضرات الدراسية',
-                short_name: 'محاضراتي',
-                description: 'من وعد الشيباني صُنع لعيونها - محفظة المحاضرات الطبية',
+                name: 'حقيبة المحاضرات الدراسية - رشا',
+                short_name: 'حقيبة رشا',
+                description: 'صُنع بيد وعد الشيباني',
                 start_url: window.location.href,
                 display: 'standalone',
-                background_color: '#F4F7F6',
-                theme_color: '#4A7C7E',
+                background_color: '#FAF6F8',
+                theme_color: '#8E5B7D',
                 orientation: 'portrait',
                 icons: [
                     { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
                     { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
                 ]
             };
-
-            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            const manifestUrl = URL.createObjectURL(manifestBlob);
-            const manifestLink = document.getElementById('pwa-manifest-link');
-            if (manifestLink) manifestLink.href = manifestUrl;
-
-            // التقاط حدث التثبيت التلقائي من متصفح كروم/أندرويد
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                const nativeBtn = document.getElementById('native-install-trigger');
-                if (nativeBtn) nativeBtn.classList.remove('hidden');
-            });
+            document.getElementById('pwa-manifest-link').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
         }
 
-        function openInstallGuide() {
-            document.getElementById('install-modal').classList.remove('hidden');
-        }
-
-        function closeInstallGuide() {
-            document.getElementById('install-modal').classList.add('hidden');
-        }
-
-        async function triggerNativeInstall() {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                showToast('جاري تثبيت التطبيق على هاتفكِ...', 'success');
-                closeInstallGuide();
-            }
-            deferredPrompt = null;
-        }
-
-        /**
-         * 2. تهيئة قاعدة البيانات المحلية (IndexedDB)
-         * نستخدم IndexedDB بدلاً من localStorage لأنها تدعم تخزين ملفات PDF كبيرة الحجم
-         * بشكل حقيقي وبدون حدود المساحة الصغيرة.
-         */
+        /* ============================
+           قاعدة البيانات IndexedDB
+           ============================ */
         function initDatabase() {
             return new Promise((resolve, reject) => {
                 const request = indexedDB.open('MedicalLecturesPortfolioDB', 1);
-
-                request.onupgradeneeded = (event) => {
-                    const database = event.target.result;
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
                     if (!database.objectStoreNames.contains('lectures')) {
                         const store = database.createObjectStore('lectures', { keyPath: 'id', autoIncrement: true });
                         store.createIndex('subjectId', 'subjectId', { unique: false });
                     }
                 };
-
-                request.onsuccess = (event) => {
-                    db = event.target.result;
-                    resolve(db);
-                };
-
-                request.onerror = (event) => {
-                    console.error('Database error:', event.target.error);
-                    showToast('حدث خطأ في تهيئة مساحة التخزين', 'error');
-                    reject(event.target.error);
-                };
+                request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+                request.onerror = (e) => { showToast('تعذر فتح مساحة التخزين المحلية', 'error'); reject(e.target.error); };
             });
         }
 
-        // جلب جميع المحاضرات من قاعدة البيانات
         function getAllLectures() {
             return new Promise((resolve, reject) => {
                 if (!db) return resolve([]);
-                const transaction = db.transaction(['lectures'], 'readonly');
-                const store = transaction.objectStore('lectures');
-                const request = store.getAll();
-
-                request.onsuccess = () => {
-                    allLecturesCache = request.result || [];
-                    resolve(allLecturesCache);
-                };
-                request.onerror = () => reject(request.error);
+                const req = db.transaction(['lectures'], 'readonly').objectStore('lectures').getAll();
+                req.onsuccess = () => { allLecturesCache = req.result || []; resolve(allLecturesCache); };
+                req.onerror = () => reject(req.error);
             });
         }
 
-        // إضافة محاضرة جديدة
-        function addLectureToDB(lectureObj) {
+        function addLectureToDB(obj) {
             return new Promise((resolve, reject) => {
-                const transaction = db.transaction(['lectures'], 'readwrite');
-                const store = transaction.objectStore('lectures');
-                const request = store.add(lectureObj);
-
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
+                const req = db.transaction(['lectures'], 'readwrite').objectStore('lectures').add(obj);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
             });
         }
 
-        // تحديث ملاحظة محاضرة
-        function updateLectureNoteInDB(id, newNote) {
+        function patchLectureInDB(id, patchFn) {
             return new Promise((resolve, reject) => {
-                const transaction = db.transaction(['lectures'], 'readwrite');
-                const store = transaction.objectStore('lectures');
+                const store = db.transaction(['lectures'], 'readwrite').objectStore('lectures');
                 const getReq = store.get(id);
-
                 getReq.onsuccess = () => {
                     const data = getReq.result;
                     if (data) {
-                        data.note = newNote;
-                        const updateReq = store.put(data);
-                        updateReq.onsuccess = () => resolve();
-                        updateReq.onerror = () => reject(updateReq.error);
-                    }
+                        patchFn(data);
+                        const putReq = store.put(data);
+                        putReq.onsuccess = () => resolve(data);
+                        putReq.onerror = () => reject(putReq.error);
+                    } else { resolve(null); }
                 };
                 getReq.onerror = () => reject(getReq.error);
             });
         }
 
-        // حذف محاضرة
         function deleteLectureFromDB(id) {
             return new Promise((resolve, reject) => {
-                const transaction = db.transaction(['lectures'], 'readwrite');
-                const store = transaction.objectStore('lectures');
-                const request = store.delete(id);
-
-                request.onsuccess = () => resolve();
-                request.onerror = () => reject(request.error);
+                const req = db.transaction(['lectures'], 'readwrite').objectStore('lectures').delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
             });
         }
 
-        /**
-         * 3. عرض الواجهة الرئيسية وتحديث الإحصائيات
-         */
+        /* ============================
+           الواجهة الرئيسية ونسبة الإنجاز
+           ============================ */
         async function renderDashboard() {
             const lectures = await getAllLectures();
-            
-            // تحديث الإحصائيات
-            document.getElementById('stat-lectures').textContent = lectures.length;
-            const notesCount = lectures.filter(l => l.note && l.note.trim().length > 0).length;
-            document.getElementById('stat-notes').textContent = notesCount;
+            const total = lectures.length;
+            const doneCount = lectures.filter(l => l.isDone).length;
+            const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
 
-            // بناء بطاقات المواد
+            document.getElementById('stat-lectures').textContent = total;
+            document.getElementById('stat-done').textContent = doneCount;
+            document.getElementById('progress-pct').textContent = pct + '%';
+            document.getElementById('progress-fill').style.width = pct + '%';
+            document.getElementById('progress-sub').textContent = total === 0
+                ? 'أضيفي محاضرات وحددي ما أكملته لمتابعة تقدمكِ'
+                : `أكملتِ ${doneCount} من أصل ${total} محاضرة`;
+
+            const totalBytes = lectures.reduce((sum, l) => sum + (l.fileData ? l.fileData.byteLength : 0), 0);
+            document.getElementById('stat-storage').textContent = formatFileSize(totalBytes);
+
             const grid = document.getElementById('subjects-grid');
             grid.innerHTML = '';
 
-            SUBJECTS.forEach((sub, index) => {
-                const subLectures = lectures.filter(l => l.subjectId === sub.id);
-                const count = subLectures.length;
-
+            SUBJECTS.forEach(sub => {
+                const subLecs = lectures.filter(l => l.subjectId === sub.id);
+                const count = subLecs.length;
+                const subDone = subLecs.filter(l => l.isDone).length;
                 const card = document.createElement('div');
+                card.className = 'subject-card';
                 card.onclick = () => openSubjectModal(sub.id);
-                card.className = 'group cursor-pointer bg-white dark:bg-calm-darkCard rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-calm-primary/40 transition-all duration-200 flex items-center justify-between';
-
                 card.innerHTML = `
-                    <div class="flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${sub.color} text-white flex items-center justify-center text-2xl shadow-sm group-hover:scale-105 transition-transform">
-                            <i class="fa-solid ${sub.icon}"></i>
-                        </div>
+                    <div class="subject-left">
+                        <div class="subject-icon" style="background:${sub.grad};">${ICONS[sub.id]}</div>
                         <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${sub.badgeBg}">
-                                    ${sub.category}
-                                </span>
-                            </div>
-                            <h4 class="font-extrabold text-base sm:text-lg text-calm-text dark:text-white group-hover:text-calm-primary dark:group-hover:text-teal-300 transition-colors">
-                                ${sub.name}
-                            </h4>
-                            <p class="text-xs text-calm-muted dark:text-gray-400 mt-0.5">
-                                ${count === 0 ? 'لا توجد محاضرات مضافة بعد' : `تحتوي على ${count} ${count === 1 ? 'محاضرة' : 'محاضرات'}`}
-                            </p>
+                            <span class="subject-cat">${sub.category}</span>
+                            <div class="subject-name">${sub.name}</div>
+                            <div class="subject-meta">${count === 0 ? 'لا توجد محاضرات بعد' : `${count} محاضرة • مكتمل ${subDone}`}</div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center text-xs font-bold text-calm-primary dark:text-teal-300">
-                            ${count}
-                        </span>
-                        <i class="fa-solid fa-chevron-left text-gray-300 dark:text-gray-600 group-hover:text-calm-primary group-hover:-translate-x-1 transition-all"></i>
+                    <div class="subject-right">
+                        <span class="count-badge">${count}</span>
+                        <span style="color:var(--muted);">${ICONS.chevronLeft}</span>
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        /**
-         * 4. إدارة نافذة المادة والمحاضرات
-         */
+        /* ============================
+           المادة والمحاضرات والفرز
+           ============================ */
         async function openSubjectModal(subjectId) {
             currentSubjectId = subjectId;
-            const subject = SUBJECTS.find(s => s.id === subjectId);
-            if (!subject) return;
+            const sub = SUBJECTS.find(s => s.id === subjectId);
+            if (!sub) return;
 
-            // تحديث الهيدر الخاص بالنافذة
-            const header = document.getElementById('modal-header');
-            header.className = `p-5 text-white flex items-center justify-between shrink-0 bg-gradient-to-r ${subject.color}`;
-            document.getElementById('modal-title').textContent = subject.name;
-            document.getElementById('modal-category').textContent = subject.category;
-            document.getElementById('modal-icon').className = `fa-solid ${subject.icon}`;
-
-            // إخفاء نموذج الرفع وإعادة ضبطه
+            document.getElementById('modal-header').style.background = sub.grad;
+            document.getElementById('modal-icon-wrap').innerHTML = ICONS[sub.id];
+            document.getElementById('modal-category').textContent = sub.category;
+            document.getElementById('modal-title').textContent = sub.name;
             document.getElementById('upload-form').classList.add('hidden');
             document.getElementById('upload-form').reset();
-
-            // عرض النافذة
             document.getElementById('subject-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
@@ -718,369 +1181,375 @@
             document.getElementById('subject-modal').classList.add('hidden');
             document.body.style.overflow = '';
             currentSubjectId = null;
-            renderDashboard(); // تحديث الأرقام في الواجهة الرئيسية
+            renderDashboard();
+        }
+
+        function setSortMode(mode) {
+            currentSortMode = mode;
+            document.querySelectorAll('.sort-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.sort === mode);
+            });
+            renderSubjectLectures();
         }
 
         function toggleUploadForm() {
             const form = document.getElementById('upload-form');
             form.classList.toggle('hidden');
-            if (!form.classList.contains('hidden')) {
-                document.getElementById('lecture-title').focus();
-            }
+            if (!form.classList.contains('hidden')) document.getElementById('lecture-title').focus();
         }
 
-        /**
-         * 5. رفع وحفظ ملف PDF
-         */
-        async function handleFileUpload(event) {
-            event.preventDefault();
-            
-            const titleInput = document.getElementById('lecture-title');
-            const fileInput = document.getElementById('lecture-file');
-            const noteInput = document.getElementById('lecture-note');
-            const submitBtn = document.getElementById('btn-submit-upload');
+        async function handleFileUpload(e) {
+            e.preventDefault();
+            const title = document.getElementById('lecture-title').value.trim();
+            const file = document.getElementById('lecture-file').files[0];
+            const note = document.getElementById('lecture-note').value.trim();
+            const btn = document.getElementById('btn-submit-upload');
 
-            const file = fileInput.files[0];
-            if (!file) {
-                showToast('يرجى اختيار ملف PDF أولاً', 'error');
-                return;
-            }
-
-            // التحقق من نوع الملف
+            if (!file) return showToast('يرجى اختيار ملف PDF أولاً', 'error');
             if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-                showToast('يرجى اختيار ملف بصيغة PDF فقط', 'error');
-                return;
+                return showToast('يرجى اختيار ملف بصيغة PDF فقط', 'error');
             }
 
-            // تغيير حالة الزر أثناء الحفظ
-            const originalBtnHtml = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الحفظ...</span>';
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
 
             try {
-                // قراءة الملف كـ ArrayBuffer لضمان حفظه بكفاءة عالية في IndexedDB
                 const arrayBuffer = await file.arrayBuffer();
-
-                const lectureData = {
+                await addLectureToDB({
                     subjectId: currentSubjectId,
-                    title: titleInput.value.trim(),
+                    title,
                     fileName: file.name,
                     fileSize: formatFileSize(file.size),
-                    fileData: arrayBuffer, // البيانات الفعلية للملف
-                    fileType: file.type || 'application/pdf',
-                    note: noteInput.value.trim(),
-                    createdAt: new Date().toLocaleDateString('ar-IQ', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                    })
-                };
-
-                await addLectureToDB(lectureData);
-                
-                showToast('تمت إضافة المحاضرة بنجاح!', 'success');
+                    fileData: arrayBuffer,
+                    fileType: 'application/pdf',
+                    note,
+                    isDone: false,
+                    isStarred: false,
+                    createdAt: new Date().toLocaleDateString('ar-IQ', { year: 'numeric', month: 'short', day: 'numeric' })
+                });
+                showToast('تم حفظ المحاضرة بنجاح');
                 document.getElementById('upload-form').reset();
                 document.getElementById('upload-form').classList.add('hidden');
                 await renderSubjectLectures();
-
-            } catch (error) {
-                console.error('Upload error:', error);
-                showToast('حدث خطأ أثناء حفظ الملف، حاولي مرة أخرى', 'error');
+            } catch (err) {
+                showToast('حدث خطأ أثناء الحفظ، قد تكون المساحة غير كافية', 'error');
             } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnHtml;
+                btn.disabled = false;
+                btn.textContent = 'حفظ المحاضرة';
             }
         }
 
-        /**
-         * 6. عرض المحاضرات داخل المادة وفتح ملفات PDF في قارئ الهاتف
-         */
+        async function toggleLectureDone(id) {
+            await patchLectureInDB(id, d => { d.isDone = !d.isDone; });
+            await renderSubjectLectures();
+            await renderDashboard();
+        }
+
+        async function toggleLectureStar(id) {
+            await patchLectureInDB(id, d => { d.isStarred = !d.isStarred; });
+            await renderSubjectLectures();
+        }
+
         async function renderSubjectLectures() {
             const lectures = await getAllLectures();
-            const subjectLectures = lectures
-                .filter(l => l.subjectId === currentSubjectId)
-                .sort((a, b) => b.id - a.id); // الأحدث أولاً
+            let list = lectures.filter(l => l.subjectId === currentSubjectId);
 
-            const listContainer = document.getElementById('lectures-list');
-            listContainer.innerHTML = '';
+            if (currentSortMode === 'newest') {
+                list.sort((a, b) => b.id - a.id);
+            } else if (currentSortMode === 'oldest') {
+                list.sort((a, b) => a.id - b.id);
+            } else if (currentSortMode === 'starred') {
+                list.sort((a, b) => {
+                    const sa = a.isStarred ? 1 : 0;
+                    const sb = b.isStarred ? 1 : 0;
+                    if (sb !== sa) return sb - sa;
+                    return b.id - a.id;
+                });
+            }
 
-            if (subjectLectures.length === 0) {
-                listContainer.innerHTML = `
-                    <div class="text-center py-12 px-4">
-                        <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center mx-auto mb-3 text-2xl">
-                            <i class="fa-regular fa-folder-open"></i>
-                        </div>
-                        <h4 class="font-bold text-gray-600 dark:text-gray-300">لا توجد محاضرات هنا بعد</h4>
-                        <p class="text-xs text-calm-muted dark:text-gray-500 mt-1">اضغطي على الزر أعلاه لإضافة أول محاضرة PDF لهذه المادة</p>
-                    </div>
-                `;
+            const box = document.getElementById('lectures-list');
+            box.innerHTML = '';
+
+            if (list.length === 0) {
+                box.innerHTML = `<div class="empty-state"><p style="font-weight:800;margin-bottom:4px;">لا توجد محاضرات هنا بعد</p><p style="font-size:0.78rem;">اضغطي على الزر أعلاه لإضافة أول محاضرة PDF</p></div>`;
                 return;
             }
 
-            subjectLectures.forEach(lec => {
+            list.forEach(lec => {
                 const hasNote = lec.note && lec.note.trim().length > 0;
+                const isDone = !!lec.isDone;
+                const isStarred = !!lec.isStarred;
                 const card = document.createElement('div');
-                card.className = 'bg-white dark:bg-calm-darkCard rounded-2xl p-4 border border-gray-200/80 dark:border-gray-800 shadow-sm transition hover:border-calm-primary/40';
-
+                card.className = 'lecture-card' + (isStarred ? ' starred' : '');
                 card.innerHTML = `
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-3">
-                            <div class="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-file-pdf text-xl"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-base text-calm-text dark:text-white leading-snug">${escapeHTML(lec.title)}</h4>
-                                <div class="flex flex-wrap items-center gap-2 text-[11px] text-calm-muted dark:text-gray-400 mt-1">
-                                    <span><i class="fa-regular fa-calendar ml-1"></i>${lec.createdAt}</span>
+                    <div class="lecture-top">
+                        <div class="lecture-top-left">
+                            <div class="pdf-badge">${ICONS.pdf}</div>
+                            <div style="min-width:0;">
+                                <div class="lecture-title">${escapeHTML(lec.title)}</div>
+                                <div class="lecture-meta">
+                                    <span>${lec.createdAt}</span>
                                     <span>•</span>
                                     <span dir="ltr">${lec.fileSize}</span>
+                                    <button class="status-btn ${isDone ? 'done' : ''}" onclick="toggleLectureDone(${lec.id})">
+                                        ${isDone ? ICONS.check + ' تمت الدراسة' : ICONS.clock + ' قيد المراجعة'}
+                                    </button>
                                 </div>
                             </div>
                         </div>
+                        <button class="star-btn ${isStarred ? 'active' : ''}" onclick="toggleLectureStar(${lec.id})" title="${isStarred ? 'إلغاء التثبيت' : 'تثبيت كمهمة'}">
+                            ${ICONS.star}
+                        </button>
                     </div>
-
-                    <!-- قسم الملاحظة إن وجدت -->
-                    ${hasNote ? `
-                        <div class="mt-3 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/30 text-xs text-gray-700 dark:text-gray-300 flex items-start gap-2">
-                            <i class="fa-solid fa-thumbtack text-amber-500 mt-0.5"></i>
-                            <p class="leading-relaxed whitespace-pre-line">${escapeHTML(lec.note)}</p>
-                        </div>
-                    ` : ''}
-
-                    <!-- أزرار التحكم بالمحاضرة -->
-                    <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2">
-                        <button onclick="openPDFFile(${lec.id})" class="flex-1 py-2.5 px-3 rounded-xl bg-calm-primary hover:bg-teal-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
-                            <i class="fa-solid fa-eye"></i>
-                            <span>فتح المحاضرة (PDF)</span>
-                        </button>
-                        
-                        <button onclick="openNoteModal(${lec.id})" class="py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center gap-1.5 transition" title="إضافة أو تعديل ملاحظة">
-                            <i class="fa-solid fa-pen"></i>
-                            <span class="hidden sm:inline">${hasNote ? 'تعديل الملاحظة' : 'ملاحظة'}</span>
-                        </button>
-
-                        <button onclick="askDeleteLecture(${lec.id})" class="py-2.5 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 dark:text-rose-400 text-xs transition" title="حذف المحاضرة">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
+                    ${hasNote ? `<div class="lecture-note">${escapeHTML(lec.note)}</div>` : ''}
+                    <div class="lecture-actions">
+                        <button class="btn-open" onclick="openPDFFile(${lec.id})">${ICONS.eye}<span>فتح PDF</span></button>
+                        <button class="btn-act dl" onclick="downloadPDFFile(${lec.id})" title="تحميل الملف">${ICONS.dl}</button>
+                        <button class="btn-act note" onclick="openNoteModal(${lec.id})" title="ملاحظة">${ICONS.pen}</button>
+                        <button class="btn-act del" onclick="askDeleteLecture(${lec.id})" title="حذف">${ICONS.trash}</button>
                     </div>
                 `;
-                listContainer.appendChild(card);
+                box.appendChild(card);
             });
         }
 
-        /**
-         * دالة فتح ملف الـ PDF في قارئ الملفات الافتراضي للهاتف/المتصفح
-         */
-        function openPDFFile(lectureId) {
-            const lecture = allLecturesCache.find(l => l.id === lectureId);
-            if (!lecture || !lecture.fileData) {
-                showToast('عذراً، تعذر العثور على بيانات الملف', 'error');
-                return;
-            }
-
-            try {
-                // تحويل البيانات المخزنة إلى Blob بصيغة PDF حقيقية
-                const blob = new Blob([lecture.fileData], { type: 'application/pdf' });
-                const fileURL = URL.createObjectURL(blob);
-
-                // فتح الملف في نافذة جديدة ليقوم النظام/الهاتف بفتحه عبر قارئ PDF الاعتيادي
-                const newWindow = window.open(fileURL, '_blank');
-                
-                // في حال منع المتصفح النوافذ المنبثقة، نقوم بإنشاء رابط تحميل/فتح مباشر
-                if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
-                    const link = document.createElement('a');
-                    link.href = fileURL;
-                    link.target = '_blank';
-                    link.download = lecture.fileName || `${lecture.title}.pdf`;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                }
-            } catch (e) {
-                console.error('Error opening PDF:', e);
-                showToast('حدث خطأ أثناء محاولة فتح الملف', 'error');
-            }
+        function openPDFFile(id) {
+            const lec = allLecturesCache.find(l => l.id === id);
+            if (!lec || !lec.fileData) return showToast('تعذر العثور على بيانات الملف', 'error');
+            const blob = new Blob([lec.fileData], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const win = window.open(url, '_blank');
+            if (!win || win.closed || typeof win.closed === 'undefined') downloadPDFFile(id);
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
         }
 
-        /**
-         * 7. إدارة الملاحظات
-         */
-        function openNoteModal(lectureId) {
-            const lecture = allLecturesCache.find(l => l.id === lectureId);
-            if (!lecture) return;
+        function downloadPDFFile(id) {
+            const lec = allLecturesCache.find(l => l.id === id);
+            if (!lec || !lec.fileData) return showToast('تعذر العثور على بيانات الملف', 'error');
+            const blob = new Blob([lec.fileData], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = lec.fileName || `${lec.title}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            showToast('بدأ تحميل ملف المحاضرة');
+        }
 
-            currentEditingNoteId = lectureId;
-            document.getElementById('note-lecture-name').textContent = `المحاضرة: ${lecture.title}`;
-            document.getElementById('edit-note-textarea').value = lecture.note || '';
+        /* ============================
+           الملاحظات والحذف والبحث
+           ============================ */
+        function openNoteModal(id) {
+            const lec = allLecturesCache.find(l => l.id === id);
+            if (!lec) return;
+            currentEditingNoteId = id;
+            document.getElementById('note-lecture-name').textContent = `المحاضرة: ${lec.title}`;
+            document.getElementById('edit-note-textarea').value = lec.note || '';
             document.getElementById('note-modal').classList.remove('hidden');
             document.getElementById('edit-note-textarea').focus();
         }
-
-        function closeNoteModal() {
-            document.getElementById('note-modal').classList.add('hidden');
-            currentEditingNoteId = null;
-        }
+        function closeNoteModal() { document.getElementById('note-modal').classList.add('hidden'); currentEditingNoteId = null; }
 
         async function saveEditedNote() {
             if (!currentEditingNoteId) return;
-            const newNote = document.getElementById('edit-note-textarea').value.trim();
-
-            try {
-                await updateLectureNoteInDB(currentEditingNoteId, newNote);
-                showToast('تم حفظ الملاحظة بنجاح', 'success');
-                closeNoteModal();
-                await renderSubjectLectures();
-            } catch (e) {
-                showToast('تعذر حفظ الملاحظة', 'error');
-            }
+            const note = document.getElementById('edit-note-textarea').value.trim();
+            await patchLectureInDB(currentEditingNoteId, d => { d.note = note; });
+            showToast('تم حفظ الملاحظة');
+            closeNoteModal();
+            await renderSubjectLectures();
         }
 
-        /**
-         * 8. إدارة الحذف
-         */
-        function askDeleteLecture(lectureId) {
-            const modal = document.getElementById('delete-modal');
-            const confirmBtn = document.getElementById('confirm-delete-btn');
-            
-            modal.classList.remove('hidden');
-            confirmBtn.onclick = async () => {
-                try {
-                    await deleteLectureFromDB(lectureId);
-                    showToast('تم حذف المحاضرة', 'success');
-                    closeDeleteModal();
-                    await renderSubjectLectures();
-                } catch (e) {
-                    showToast('حدث خطأ أثناء الحذف', 'error');
-                }
+        function askDeleteLecture(id) {
+            document.getElementById('delete-modal').classList.remove('hidden');
+            document.getElementById('confirm-delete-btn').onclick = async () => {
+                await deleteLectureFromDB(id);
+                showToast('تم حذف المحاضرة');
+                closeDeleteModal();
+                await renderSubjectLectures();
+                await renderDashboard();
             };
         }
+        function closeDeleteModal() { document.getElementById('delete-modal').classList.add('hidden'); }
 
-        function closeDeleteModal() {
-            document.getElementById('delete-modal').classList.add('hidden');
-        }
-
-        /**
-         * 9. البحث السريع في جميع المواد
-         */
         function toggleSearchModal() {
-            const modal = document.getElementById('search-modal');
-            modal.classList.toggle('hidden');
-            if (!modal.classList.contains('hidden')) {
+            const m = document.getElementById('search-modal');
+            m.classList.toggle('hidden');
+            if (!m.classList.contains('hidden')) {
                 document.getElementById('global-search-input').value = '';
-                document.getElementById('search-results').innerHTML = '<p class="text-center text-xs text-calm-muted py-6">اكتبي للبحث في جميع المواد والمحاضرات...</p>';
+                document.getElementById('search-results').innerHTML = '<p style="text-align:center;font-size:0.78rem;color:var(--muted);padding:18px 0;">اكتبي للبحث في جميع المواد...</p>';
                 document.getElementById('global-search-input').focus();
             }
         }
 
         function performGlobalSearch() {
-            const query = document.getElementById('global-search-input').value.trim().toLowerCase();
-            const resultsBox = document.getElementById('search-results');
-
-            if (!query) {
-                resultsBox.innerHTML = '<p class="text-center text-xs text-calm-muted py-6">اكتبي للبحث في جميع المواد والمحاضرات...</p>';
+            const q = document.getElementById('global-search-input').value.trim().toLowerCase();
+            const box = document.getElementById('search-results');
+            if (!q) {
+                box.innerHTML = '<p style="text-align:center;font-size:0.78rem;color:var(--muted);padding:18px 0;">اكتبي للبحث في جميع المواد...</p>';
                 return;
             }
-
-            const matches = allLecturesCache.filter(l => 
-                l.title.toLowerCase().includes(query) || 
-                (l.note && l.note.toLowerCase().includes(query))
-            );
-
-            if (matches.length === 0) {
-                resultsBox.innerHTML = '<p class="text-center text-xs text-rose-500 py-6">لا توجد نتائج مطابقة لبحثكِ</p>';
+            const matches = allLecturesCache.filter(l => l.title.toLowerCase().includes(q) || (l.note && l.note.toLowerCase().includes(q)));
+            if (!matches.length) {
+                box.innerHTML = '<p style="text-align:center;font-size:0.78rem;color:var(--danger);padding:18px 0;">لا توجد نتائج مطابقة</p>';
                 return;
             }
-
-            resultsBox.innerHTML = '';
+            box.innerHTML = '';
             matches.forEach(lec => {
                 const sub = SUBJECTS.find(s => s.id === lec.subjectId);
-                const item = document.createElement('div');
-                item.className = 'p-3 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-calm-primary/10 cursor-pointer flex items-center justify-between transition';
-                item.onclick = () => {
-                    toggleSearchModal();
-                    openPDFFile(lec.id);
-                };
-                item.innerHTML = `
-                    <div>
-                        <span class="text-[10px] font-bold text-calm-primary dark:text-teal-300">${sub ? sub.name : ''}</span>
-                        <h5 class="font-bold text-sm">${escapeHTML(lec.title)}</h5>
-                        ${lec.note ? `<p class="text-[11px] text-gray-500 truncate max-w-xs">${escapeHTML(lec.note)}</p>` : ''}
+                const el = document.createElement('div');
+                el.className = 'search-item';
+                el.onclick = () => { toggleSearchModal(); openPDFFile(lec.id); };
+                el.innerHTML = `
+                    <div style="min-width:0;">
+                        <span style="font-size:0.68rem;font-weight:700;color:var(--primary);">${sub ? sub.name : ''}</span>
+                        <div style="font-size:0.86rem;font-weight:800;">${escapeHTML(lec.title)}</div>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-calm-primary text-white text-xs font-bold">فتح</span>
+                    <span style="background:var(--primary);color:#fff;font-size:0.72rem;font-weight:700;padding:5px 10px;border-radius:8px;">فتح</span>
                 `;
-                resultsBox.appendChild(item);
+                box.appendChild(el);
             });
         }
 
-        /**
-         * 10. التفاعل مع بطاقة عيد الميلاد 12.12
-         */
-        function celebrateBirthday() {
-            // إطلاق قصاصات الاحتفال الملونة
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 80,
-                    spread: 70,
-                    origin: { y: 0.8 },
-                    colors: ['#D4A373', '#4A7C7E', '#F4A261', '#E76F51', '#FFFFFF']
-                });
+        /* ============================
+           النسخ الاحتياطي والاستعادة
+           ============================ */
+        function arrayBufferToBase64(buffer) {
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
             }
-            showToast('كل عام وأنتِ بألف خير يا ذات العيون الناعسة ✨🎂', 'birthday');
+            return btoa(binary);
         }
 
-        /**
-         * 11. الوضع الليلي والنهاري
-         */
+        function base64ToArrayBuffer(base64) {
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        async function exportBackup() {
+            const lectures = await getAllLectures();
+            const exams = getExams();
+            if (!lectures.length && !exams.length) return showToast('لا توجد بيانات لعمل نسخة احتياطية', 'error');
+            showToast('جاري تجهيز النسخة الاحتياطية...');
+            try {
+                const serialized = lectures.map(l => ({
+                    subjectId: l.subjectId,
+                    title: l.title,
+                    fileName: l.fileName,
+                    fileSize: l.fileSize,
+                    fileType: l.fileType || 'application/pdf',
+                    note: l.note || '',
+                    isDone: !!l.isDone,
+                    isStarred: !!l.isStarred,
+                    createdAt: l.createdAt,
+                    fileBase64: l.fileData ? arrayBufferToBase64(l.fileData) : ''
+                }));
+                const payload = { app: 'RashaLecturesBag', version: 2, exportedAt: new Date().toISOString(), lectures: serialized, exams };
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `rasha-lectures-backup-${new Date().toISOString().slice(0,10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+                showToast('تم تحميل النسخة الاحتياطية بنجاح');
+            } catch (e) {
+                showToast('تعذر إنشاء النسخة الاحتياطية', 'error');
+            }
+        }
+
+        async function importBackup(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const data = JSON.parse(await file.text());
+                if (!data || !Array.isArray(data.lectures)) return showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                for (const item of data.lectures) {
+                    await addLectureToDB({
+                        subjectId: item.subjectId,
+                        title: item.title,
+                        fileName: item.fileName,
+                        fileSize: item.fileSize,
+                        fileType: item.fileType || 'application/pdf',
+                        note: item.note || '',
+                        isDone: !!item.isDone,
+                        isStarred: !!item.isStarred,
+                        createdAt: item.createdAt || '',
+                        fileData: item.fileBase64 ? base64ToArrayBuffer(item.fileBase64) : new ArrayBuffer(0)
+                    });
+                }
+                if (Array.isArray(data.exams)) {
+                    saveExamsList(data.exams);
+                    renderExams();
+                }
+                showToast(`تمت استعادة ${data.lectures.length} محاضرة بنجاح`);
+                await renderDashboard();
+            } catch (e) {
+                showToast('فشل قراءة ملف النسخة الاحتياطية', 'error');
+            }
+        }
+
+        /* ============================
+           احتفال السنة الجديدة 2027
+           ============================ */
+        function celebrateNewYear() {
+            const colors = ['#8E5B7D', '#D4A5A5', '#F6D5C8', '#FFFFFF', '#B86F82', '#9A85C0'];
+            for (let i = 0; i < 42; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = (window.innerWidth / 2) + 'px';
+                p.style.top = (window.innerHeight * 0.72) + 'px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 90 + Math.random() * 220;
+                p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--ty', (Math.sin(angle) * dist - 140) + 'px');
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 2500);
+            }
+            showToast('كل عام وأنتِ بألف خير يا رشا، سنة سعيدة مليئة بالنجاح ✨🎉', 'celebrate');
+        }
+
+        /* ============================
+           المظهر والدوال المساعدة
+           ============================ */
         function toggleDarkMode() {
-            const html = document.documentElement;
-            const icon = document.getElementById('theme-icon');
-            html.classList.toggle('dark');
-            
-            const isDark = html.classList.contains('dark');
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
-            icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            updateThemeIcon(isDark);
         }
 
-        function loadSavedTheme() {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark');
-                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
-            }
+        function updateThemeIcon(isDark) {
+            document.getElementById('theme-icon').innerHTML = isDark
+                ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+                : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
         }
 
-        /**
-         * 12. دوال مساعدة (إشعارات، تنسيق الحجم، حماية النصوص)
-         */
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            let bgClass = 'bg-gray-800 text-white';
-            let icon = 'fa-circle-check text-emerald-400';
-
-            if (type === 'error') {
-                bgClass = 'bg-rose-600 text-white';
-                icon = 'fa-circle-exclamation text-white';
-            } else if (type === 'birthday') {
-                bgClass = 'bg-gradient-to-r from-amber-600 to-teal-700 text-white border border-amber-300/50';
-                icon = 'fa-cake-candles text-amber-200';
-            }
-
-            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2.5 fade-in pointer-events-auto max-w-md text-center`;
-            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
-
-            container.appendChild(toast);
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            box.appendChild(t);
             setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(-10px)';
-                toast.style.transition = 'all 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+                t.style.opacity = '0';
+                t.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => t.remove(), 260);
+            }, 3400);
         }
 
         function formatFileSize(bytes) {
-            if (bytes === 0) return '0 Bytes';
+            if (!bytes) return '0 KB';
             const k = 1024;
             const sizes = ['Bytes', 'KB', 'MB', 'GB'];
             const i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -1088,23 +1557,19 @@
         }
 
         function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, 
-                tag => ({
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    "'": '&#39;',
-                    '"': '&quot;'
-                }[tag] || tag)
-            );
+            return String(str).replace(/[&<>'"]/g, tag => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[tag]));
         }
 
-        // تشغيل التطبيق عند اكتمال تحميل الصفحة
         window.addEventListener('DOMContentLoaded', async () => {
             setupPWA();
-            loadSavedTheme();
+            const isDark = localStorage.getItem('theme') === 'dark';
+            if (isDark) document.documentElement.classList.add('dark');
+            updateThemeIcon(isDark);
+            renderPomodoro();
+            renderExams();
             await initDatabase();
             await renderDashboard();
+            checkLockOnLoad();
         });
     </script>
 </body>
