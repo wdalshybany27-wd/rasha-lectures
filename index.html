@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#8E5B7D">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="حقيبة رشا">
-    <title>حقيبة المحاضرات الدراسية - رشا</title>
+    <meta name="apple-mobile-web-app-title" content="حقيبة المحاضرات">
+    <title>حقيبة المحاضرات الدراسية</title>
     <link rel="manifest" id="pwa-manifest-link">
 
     <style>
@@ -503,7 +503,7 @@
             <div class="hero-badge">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>
             </div>
-            <h2>" إلى رشا بداية عام جديد تمنياتي لكِ بكل السعادة "</h2>
+            <h2>" إلى ذات العيون الناعسة بداية عام جديد تمنياتي لكِ بكل السعادة "</h2>
             <p>مساحتكِ الدراسية الخاصة، مرتبة بأناقة لتسهيل رحلتكِ العلمية في 2027</p>
         </section>
 
@@ -830,7 +830,7 @@
                     if (pomoMode === 'study') {
                         pomoMode = 'break';
                         pomoSeconds = POMO_BREAK_SEC;
-                        showToast('أحسنتِ يا رشا! انتهى وقت الدراسة، خذي 5 دقائق راحة ☕', 'celebrate');
+                        showToast('أحسنتِ يا ذات العيون الناعسة! انتهى وقت الدراسة، خذي 5 دقائق راحة ☕', 'celebrate');
                     } else {
                         pomoMode = 'study';
                         pomoSeconds = POMO_STUDY_SEC;
@@ -1033,8 +1033,8 @@
             const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="115" fill="#8E5B7D"/><path fill="#ffffff" d="M160 128h192c18 0 32 14 32 32v192c0 18-14 32-32 32H160c-18 0-32-14-32-32V160c0-18 14-32 32-32zm80 64v48h-48v32h48v48h32v-48h48v-32h-48v-48h-32z"/></svg>`;
             const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
             const manifest = {
-                name: 'حقيبة المحاضرات الدراسية - رشا',
-                short_name: 'حقيبة رشا',
+                name: 'حقيبة المحاضرات الدراسية',
+                short_name: 'حقيبة المحاضرات',
                 description: 'صُنع بيد وعد الشيباني',
                 start_url: window.location.href,
                 display: 'standalone',
@@ -1516,7 +1516,7 @@
                 document.body.appendChild(p);
                 setTimeout(() => p.remove(), 2500);
             }
-            showToast('كل عام وأنتِ بألف خير يا رشا، سنة سعيدة مليئة بالنجاح ✨🎉', 'celebrate');
+            showToast('كل عام وأنتِ بألف خير يا ذات العيون الناعسة، سنة سعيدة مليئة بالنجاح ✨🎉', 'celebrate');
         }
 
         /* ============================
