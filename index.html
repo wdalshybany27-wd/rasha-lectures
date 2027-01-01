@@ -358,6 +358,50 @@
 
         .modal-toolbar { padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border); flex-shrink: 0; }
 
+
+        /* تبويبات النظري والعملي داخل المادة */
+        .type-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            background: var(--bg);
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+        .type-tab {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .type-tab.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px -4px rgba(142, 91, 125, 0.5);
+        }
+        .type-tab .tab-count {
+            font-size: 0.72rem;
+            padding: 1px 7px;
+            border-radius: 99px;
+            background: rgba(142, 91, 125, 0.14);
+            color: var(--primary);
+        }
+        .type-tab.active .tab-count {
+            background: rgba(255, 255, 255, 0.24);
+            color: #fff;
+        }
+
         /* شريط الفرز داخل المادة */
         .sort-bar {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -510,7 +554,7 @@
         <!-- الإحصائيات -->
         <div class="stats-grid">
             <div class="stat-card">
-                <span class="stat-value" id="stat-subjects">8</span>
+                <span class="stat-value" id="stat-subjects">9</span>
                 <span class="stat-label">المواد الدراسية</span>
             </div>
             <div class="stat-card">
@@ -677,9 +721,20 @@
             </div>
 
             <div class="modal-toolbar">
+                <div class="type-tabs">
+                    <button type="button" class="type-tab active" data-type="theory" onclick="setLectureType('theory')">
+                        <span>نظري</span>
+                        <span class="tab-count" id="tab-count-theory">0</span>
+                    </button>
+                    <button type="button" class="type-tab" data-type="practical" onclick="setLectureType('practical')">
+                        <span>عملي</span>
+                        <span class="tab-count" id="tab-count-practical">0</span>
+                    </button>
+                </div>
+
                 <button onclick="toggleUploadForm()" class="btn-primary">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span>إضافة محاضرة PDF جديدة</span>
+                    <span id="upload-btn-label">إضافة محاضرة نظري (PDF)</span>
                 </button>
 
                 <!-- شريط الفرز والتنظيم -->
@@ -758,6 +813,7 @@
            ============================ */
         const ICONS = {
             anatomy: '<svg class="icon" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+            physiology: '<svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
             biochem: '<svg class="icon" viewBox="0 0 24 24"><path d="M10 2v7.31L4.5 19.5A2 2 0 0 0 6.24 22h11.52a2 2 0 0 0 1.74-2.5L14 9.31V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>',
             microbio: '<svg class="icon" viewBox="0 0 24 24"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/></svg>',
             terminology: '<svg class="icon" viewBox="0 0 24 24"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>',
@@ -777,7 +833,8 @@
         };
 
         const SUBJECTS = [
-            { id: 'anatomy', name: 'تشريح وفسلجة', category: 'العلوم الطبية الأساسية', grad: 'linear-gradient(135deg, #D97E96, #B85D78)' },
+            { id: 'anatomy', name: 'التشريح', category: 'العلوم الطبية الأساسية', grad: 'linear-gradient(135deg, #D97E96, #B85D78)' },
+            { id: 'physiology', name: 'الفسلجة', category: 'العلوم الطبية الأساسية', grad: 'linear-gradient(135deg, #E08E79, #C46D5E)' },
             { id: 'biochem', name: 'الكيمياء الحياتية', category: 'العلوم الطبية الأساسية', grad: 'linear-gradient(135deg, #7BAE9B, #598E7C)' },
             { id: 'microbio', name: 'أحياء مجهرية', category: 'العلوم الطبية الأساسية', grad: 'linear-gradient(135deg, #9A85C0, #7662A0)' },
             { id: 'terminology', name: 'مصطلحات طبية', category: 'اللغة والأساسيات', grad: 'linear-gradient(135deg, #DF9D81, #C57C61)' },
@@ -794,6 +851,7 @@
         let currentSubjectId = null;
         let currentEditingNoteId = null;
         let currentSortMode = 'newest';
+        let currentLectureType = 'theory';
         let allLecturesCache = [];
 
         /* ============================
@@ -1171,6 +1229,8 @@
             document.getElementById('modal-title').textContent = sub.name;
             document.getElementById('upload-form').classList.add('hidden');
             document.getElementById('upload-form').reset();
+            currentLectureType = 'theory';
+            updateLectureTypeUI();
             document.getElementById('subject-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
@@ -1182,6 +1242,24 @@
             document.body.style.overflow = '';
             currentSubjectId = null;
             renderDashboard();
+        }
+
+        function setLectureType(type) {
+            currentLectureType = type;
+            updateLectureTypeUI();
+            renderSubjectLectures();
+        }
+
+        function updateLectureTypeUI() {
+            document.querySelectorAll('.type-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === currentLectureType);
+            });
+            const label = document.getElementById('upload-btn-label');
+            if (label) {
+                label.textContent = currentLectureType === 'theory'
+                    ? 'إضافة محاضرة نظري (PDF)'
+                    : 'إضافة محاضرة عملي (PDF)';
+            }
         }
 
         function setSortMode(mode) {
@@ -1217,6 +1295,7 @@
                 const arrayBuffer = await file.arrayBuffer();
                 await addLectureToDB({
                     subjectId: currentSubjectId,
+                    lectureType: currentLectureType,
                     title,
                     fileName: file.name,
                     fileSize: formatFileSize(file.size),
@@ -1252,7 +1331,13 @@
 
         async function renderSubjectLectures() {
             const lectures = await getAllLectures();
-            let list = lectures.filter(l => l.subjectId === currentSubjectId);
+            const subjectLectures = lectures.filter(l => l.subjectId === currentSubjectId);
+            const theoryCount = subjectLectures.filter(l => (l.lectureType || 'theory') === 'theory').length;
+            const practicalCount = subjectLectures.filter(l => l.lectureType === 'practical').length;
+            document.getElementById('tab-count-theory').textContent = theoryCount;
+            document.getElementById('tab-count-practical').textContent = practicalCount;
+
+            let list = subjectLectures.filter(l => (l.lectureType || 'theory') === currentLectureType);
 
             if (currentSortMode === 'newest') {
                 list.sort((a, b) => b.id - a.id);
@@ -1440,6 +1525,7 @@
             try {
                 const serialized = lectures.map(l => ({
                     subjectId: l.subjectId,
+                    lectureType: l.lectureType || 'theory',
                     title: l.title,
                     fileName: l.fileName,
                     fileSize: l.fileSize,
@@ -1476,6 +1562,7 @@
                 for (const item of data.lectures) {
                     await addLectureToDB({
                         subjectId: item.subjectId,
+                        lectureType: item.lectureType || 'theory',
                         title: item.title,
                         fileName: item.fileName,
                         fileSize: item.fileSize,
